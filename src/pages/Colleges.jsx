@@ -124,83 +124,64 @@ export default function Colleges() {
     };
   }, []);
 
-  async function toggleSavedCollege(collegeId) {
+    async function toggleSavedCollege(collegeId) {
     setSavingCollegeId(collegeId);
     setError("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (!user) {
-      setError(
-        "Please log in to save colleges."
-      );
-      setSavingCollegeId(null);
-      return;
-    }
+      if (userError) throw userError;
 
-    const isSaved =
-      savedCollegeIds.has(collegeId);
+      if (!user) {
+        setError("Please log in to save colleges.");
+        return;
+      }
 
-    if (isSaved) {
-      const { error: deleteError } =
-        await supabase
+      const isSaved = savedCollegeIds.has(collegeId);
+
+      if (isSaved) {
+        const { error: deleteError } = await supabase
           .from("saved_colleges")
           .delete()
           .eq("user_id", user.id)
           .eq("college_id", collegeId);
 
-      if (deleteError) {
-        console.error(
-          "Remove saved college error:",
-          deleteError
-        );
+        if (deleteError) throw deleteError;
 
-        setError(
-          "Could not remove this college."
-        );
-
-        setSavingCollegeId(null);
-        return;
-      }
-
-      setSavedCollegeIds((previous) => {
-        const next = new Set(previous);
-        next.delete(collegeId);
-        return next;
-      });
-    } else {
-      const { error: insertError } =
-        await supabase
+        setSavedCollegeIds((previous) => {
+          const next = new Set(previous);
+          next.delete(collegeId);
+          return next;
+        });
+      } else {
+        const { error: insertError } = await supabase
           .from("saved_colleges")
           .insert({
             user_id: user.id,
             college_id: collegeId,
           });
 
-      if (insertError) {
-        console.error(
-          "Save college error:",
-          insertError
-        );
+        if (insertError) throw insertError;
 
-        setError(
-          "Could not save this college."
-        );
-
-        setSavingCollegeId(null);
-        return;
+        setSavedCollegeIds((previous) => {
+          const next = new Set(previous);
+          next.add(collegeId);
+          return next;
+        });
       }
+    } catch (saveError) {
+      console.error("Saved college update error:", saveError);
 
-      setSavedCollegeIds((previous) => {
-        const next = new Set(previous);
-        next.add(collegeId);
-        return next;
-      });
+      setError(
+        saveError?.message || "Could not update saved college. Please try again."
+      );
+    } finally {
+      setSavingCollegeId(null);
     }
-
-    setSavingCollegeId(null);
   }
 
   const states = useMemo(() => {

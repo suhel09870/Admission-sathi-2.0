@@ -79,40 +79,43 @@ export default function SavedColleges() {
     };
   }, []);
 
-  async function removeCollege(collegeId) {
+    async function removeCollege(collegeId) {
     setRemovingId(collegeId);
     setError("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (!user) {
-      setError("Please log in first.");
+      if (userError) throw userError;
+
+      if (!user) {
+        setError("Please log in first.");
+        return;
+      }
+
+      const { error: removeError } = await supabase
+        .from("saved_colleges")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("college_id", collegeId);
+
+      if (removeError) throw removeError;
+
+      setColleges((previous) =>
+        previous.filter((college) => college.id !== collegeId)
+      );
+    } catch (removeError) {
+      console.error("Remove saved college error:", removeError);
+
+      setError(
+        removeError?.message || "Could not remove this college. Please try again."
+      );
+    } finally {
       setRemovingId(null);
-      return;
     }
-
-    const { error: removeError } = await supabase
-      .from("saved_colleges")
-      .delete()
-      .eq("user_id", user.id)
-      .eq("college_id", collegeId);
-
-    if (removeError) {
-      console.error(removeError);
-      setError(removeError.message);
-      setRemovingId(null);
-      return;
-    }
-
-    setColleges((previous) =>
-      previous.filter(
-        (college) => college.id !== collegeId
-      )
-    );
-
-    setRemovingId(null);
   }
 
   if (loading) {

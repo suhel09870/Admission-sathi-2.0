@@ -110,31 +110,33 @@ export default function CollegeDetail() {
     setApplicationMessage("");
   }
 
-  async function handleAddApplication(event) {
+    async function handleAddApplication(event) {
     event.preventDefault();
 
-    if (!applicationProgramId) {
-      return;
-    }
+    if (!applicationProgramId) return;
 
     setSavingApplication(true);
     setApplicationMessage("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (!user) {
-      setApplicationMessage(
-        "Please log in to add an application."
-      );
+      if (userError) throw userError;
 
-      setSavingApplication(false);
-      return;
-    }
+      if (!user) {
+        setApplicationMessage(
+          "Please log in to add an application."
+        );
+        return;
+      }
 
-    const { data: existingApplication } =
-      await supabase
+      const {
+        data: existingApplication,
+        error: checkError,
+      } = await supabase
         .from("applications")
         .select("id")
         .eq("user_id", user.id)
@@ -142,17 +144,16 @@ export default function CollegeDetail() {
         .eq("program_id", applicationProgramId)
         .maybeSingle();
 
-    if (existingApplication) {
-      setApplicationMessage(
-        "This program is already in My Applications."
-      );
+      if (checkError) throw checkError;
 
-      setSavingApplication(false);
-      return;
-    }
+      if (existingApplication) {
+        setApplicationMessage(
+          "This program is already in My Applications."
+        );
+        return;
+      }
 
-    const { error: insertError } =
-      await supabase
+      const { error: insertError } = await supabase
         .from("applications")
         .insert({
           user_id: user.id,
@@ -160,31 +161,24 @@ export default function CollegeDetail() {
           program_id: applicationProgramId,
           status: applicationStatus,
           notes: applicationNotes.trim() || null,
-          application_date:
-            applicationDate || null,
+          application_date: applicationDate || null,
         });
 
-    if (insertError) {
-      console.error(
-        "Application save error:",
-        insertError
-      );
+      if (insertError) throw insertError;
 
       setApplicationMessage(
-        insertError.message
+        "Application added successfully."
       );
+    } catch (error) {
+      console.error("Application save error:", error);
 
+      setApplicationMessage(
+        error?.message || "Could not add this application. Please try again."
+      );
+    } finally {
       setSavingApplication(false);
-      return;
     }
-
-    setApplicationMessage(
-      "Application added successfully."
-    );
-
-    setSavingApplication(false);
   }
-
   if (loading) {
     return (
       <main className="college-detail-page">
