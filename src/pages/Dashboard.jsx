@@ -175,6 +175,7 @@ export default function Dashboard() {
 
         {/* Application Progress */}
         <section
+          className="dashboard-progress"
           style={{
             marginBottom: "30px",
             padding: "24px",
