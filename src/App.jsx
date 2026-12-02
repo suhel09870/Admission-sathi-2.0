@@ -13,6 +13,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Header from "./components/common/Header";
@@ -602,9 +603,19 @@ function ProfilePage() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+
+  const isStudentArea = [
+    "/dashboard",
+    "/profile",
+    "/saved-colleges",
+    "/my-applications",
+    "/important-dates",
+  ].some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
   return (
     <div className="app">
-      <Header />
+      {!isStudentArea && <Header />}
 
       <Routes>
 
@@ -740,7 +751,7 @@ function App() {
 
       </Routes>
 
-      <Footer />
+      {!isStudentArea && <Footer />}
     </div>
   );
 }
