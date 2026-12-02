@@ -22,6 +22,7 @@ import AdminRoute from "./components/admin/AdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import CollegeManagement from "./pages/admin/CollegeManagement";
+import ProgramManagement from "./pages/admin/ProgramManagement";
 
 import Home from "./pages/Home";
 import Colleges from "./pages/Colleges";
@@ -763,6 +764,17 @@ function App() {
             <AdminRoute>
               <AdminLayout>
                 <CollegeManagement />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/programs"
+          element={
+            <AdminRoute>
+              <AdminLayout>
+                <ProgramManagement />
               </AdminLayout>
             </AdminRoute>
           }
