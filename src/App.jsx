@@ -17,6 +17,7 @@ import {
 } from "react-router-dom";
 
 import Header from "./components/common/Header";
+import StudentLayout from "./components/student/StudentLayout";
 
 import Home from "./pages/Home";
 import Colleges from "./pages/Colleges";
@@ -604,19 +605,64 @@ function ProfilePage() {
 
 function App() {
   const { pathname } = useLocation();
+  const [sessionUser, setSessionUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
-  const isStudentArea = [
-    "/dashboard",
-    "/profile",
-    "/saved-colleges",
-    "/my-applications",
-    "/important-dates",
-  ].some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  useEffect(() => {
+    let isMounted = true;
 
-  return (
-    <div className="app">
-      {!isStudentArea && <Header />}
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (isMounted) {
+        setSessionUser(session?.user || null);
+        setAuthLoading(false);
+      }
+    });
 
+    async function loadSession() {
+      try {
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (isMounted) {
+          setSessionUser(session?.user || null);
+        }
+      } catch (error) {
+        console.error("App session check error:", error);
+
+        if (isMounted) {
+          setSessionUser(null);
+        }
+      } finally {
+        if (isMounted) {
+          setAuthLoading(false);
+        }
+      }
+    }
+
+    loadSession();
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const isAuthPage = [
+    "/login",
+    "/signup",
+    "/forgot-password",
+    "/reset-password",
+  ].includes(pathname);
+
+  const showStudentLayout = Boolean(sessionUser) && !isAuthPage;
+
+  const routes = (
       <Routes>
 
         <Route
@@ -750,8 +796,38 @@ function App() {
         />
 
       </Routes>
+  );
 
-      {!isStudentArea && <Footer />}
+  if (authLoading) {
+    return (
+      <div className="app">
+        <main
+          style={{
+            minHeight: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#6b7280",
+            background: "#f6f8fc",
+          }}
+        >
+          Checking your session...
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      {showStudentLayout ? (
+        <StudentLayout>{routes}</StudentLayout>
+      ) : (
+        <>
+          <Header />
+          {routes}
+          <Footer />
+        </>
+      )}
     </div>
   );
 }

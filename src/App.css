@@ -15940,3 +15940,58 @@ body {
     font-size: 16px;
   }
 }
+
+
+/* STUDENT PORTAL LAYOUT ADDITIONS */
+
+.dashboard-logout-button {
+  display: block;
+  width: 100%;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard-logout-button:hover {
+  background: #fef2f2;
+}
+
+.dashboard-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-logout-error {
+  color: #b42318;
+  font-size: 11px;
+}
+
+@media (max-width: 800px) {
+  .dashboard-sidebar-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .dashboard-sidebar-bottom .dashboard-help {
+    display: none;
+  }
+
+  .dashboard-logout-button {
+    width: auto;
+    margin: 0;
+  }
+
+  .dashboard-home-link {
+    padding: 8px;
+  }
+}
