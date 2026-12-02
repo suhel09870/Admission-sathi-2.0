@@ -89,7 +89,8 @@ export default function Dashboard() {
         } else if (
           status === "applied" ||
           status === "submitted" ||
-          status === "under review"
+          status === "under review" ||
+          status === "shortlisted"
         ) {
           stats.applied++;
         } else if (status === "accepted") {

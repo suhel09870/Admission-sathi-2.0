@@ -530,6 +530,14 @@ export default function CollegeDetail() {
                             </option>
 
                             <option>
+                              Submitted
+                            </option>
+
+                            <option>
+                              Under Review
+                            </option>
+
+                            <option>
                               Shortlisted
                             </option>
 

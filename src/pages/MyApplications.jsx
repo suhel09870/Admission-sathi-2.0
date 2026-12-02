@@ -465,6 +465,10 @@ export default function MyApplications() {
                                   Under Review
                                 </option>
 
+                                <option value="Shortlisted">
+                                  Shortlisted
+                                </option>
+
                                 <option value="Accepted">
                                   Accepted
                                 </option>
