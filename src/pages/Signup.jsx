@@ -26,6 +26,7 @@ export default function Signup() {
         email,
         password,
         options: {
+          emailRedirectTo: "https://suhel09870.github.io/Admission-sathi-2.0/",
           data: {
             full_name: name,
           },
