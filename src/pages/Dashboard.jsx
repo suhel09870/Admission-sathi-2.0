@@ -6,6 +6,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [savedCount, setSavedCount] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -26,8 +27,25 @@ export default function Dashboard() {
       setUser(user);
 
       if (!user) {
+        setProfile(null);
         setSavedCount(0);
         return;
+      }
+
+      // Student profile
+      const {
+        data: profileData,
+        error: profileError,
+      } = await supabase
+        .from("profiles")
+        .select("full_name, preferred_course")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Dashboard profile error:", profileError);
+      } else {
+        setProfile(profileData);
       }
 
       // Saved colleges
@@ -121,6 +139,12 @@ export default function Dashboard() {
   }
 
   const email = user?.email || "Student";
+  const studentName =
+    profile?.full_name?.trim() ||
+    user?.user_metadata?.full_name?.trim() ||
+    "Student";
+  const preferredCourse =
+    profile?.preferred_course?.trim();
 
   return (
     <main className="dashboard-page">
@@ -132,11 +156,17 @@ export default function Dashboard() {
               STUDENT DASHBOARD
             </span>
 
-            <h1>Welcome back 👋</h1>
+            <h1>Welcome back, {studentName} 👋</h1>
 
             <p>
               Manage your admission journey from one place.
             </p>
+
+            {preferredCourse && (
+              <span className="dashboard-email">
+                Preferred course: {preferredCourse}
+              </span>
+            )}
 
             <span className="dashboard-email">
               {email}
@@ -145,10 +175,10 @@ export default function Dashboard() {
 
           <div className="dashboard-profile">
             <div className="dashboard-avatar">
-              {email.charAt(0).toUpperCase()}
+              {studentName.charAt(0).toUpperCase()}
             </div>
 
-            <span>Student</span>
+            <span>{studentName}</span>
 
             <button
               type="button"
