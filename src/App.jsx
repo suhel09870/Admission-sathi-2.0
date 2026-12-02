@@ -18,6 +18,9 @@ import {
 
 import Header from "./components/common/Header";
 import StudentLayout from "./components/student/StudentLayout";
+import AdminRoute from "./components/admin/AdminRoute";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 import Home from "./pages/Home";
 import Colleges from "./pages/Colleges";
@@ -660,7 +663,9 @@ function App() {
     "/reset-password",
   ].includes(pathname);
 
-  const showStudentLayout = Boolean(sessionUser) && !isAuthPage;
+  const isAdminPage = pathname.startsWith("/admin");
+  const showStudentLayout =
+    Boolean(sessionUser) && !isAuthPage && !isAdminPage;
 
   const routes = (
       <Routes>
@@ -738,6 +743,17 @@ function App() {
         <Route
           path="/signup"
           element={<Signup />}
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout>
+                <AdminDashboard />
+              </AdminLayout>
+            </AdminRoute>
+          }
         />
 
         <Route
@@ -819,7 +835,9 @@ function App() {
 
   return (
     <div className="app">
-      {showStudentLayout ? (
+      {isAdminPage ? (
+        routes
+      ) : showStudentLayout ? (
         <StudentLayout>{routes}</StudentLayout>
       ) : (
         <>
