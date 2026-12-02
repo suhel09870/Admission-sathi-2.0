@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import Logo from "../illustrations/Logo";
 import { supabase } from "../../lib/supabase";
 
 const navigation = [
@@ -46,12 +47,16 @@ export default function StudentLayout({ children }) {
           className="dashboard-sidebar-brand"
           aria-label="Admission Saathi dashboard"
         >
-          <div className="dashboard-brand-logo">AS</div>
-          <div>
+          <span className="dashboard-brand-logo">
+            <Logo size={34} />
+          </span>
+          <span className="dashboard-brand-copy">
             <strong>Admission Saathi</strong>
             <span>STUDENT PORTAL</span>
-          </div>
+          </span>
         </Link>
+
+        <div className="dashboard-nav-heading">WORKSPACE</div>
 
         <nav className="dashboard-nav" aria-label="Student navigation">
           {navigation.map((item) => (
@@ -63,8 +68,10 @@ export default function StudentLayout({ children }) {
                 `dashboard-nav-link${isActive ? " active" : ""}`
               }
             >
-              <span aria-hidden="true">{item.icon}</span>
-              {item.label}
+              <span className="dashboard-nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="dashboard-nav-label">{item.label}</span>
             </NavLink>
           ))}
         </nav>
@@ -72,7 +79,7 @@ export default function StudentLayout({ children }) {
         <div className="dashboard-sidebar-bottom">
           <div className="dashboard-help">
             <span>Need help?</span>
-            <p>Explore your admission journey with Admission Saathi.</p>
+            <p>Your admission journey, organised in one place.</p>
           </div>
 
           {logoutError && (
@@ -87,7 +94,8 @@ export default function StudentLayout({ children }) {
             onClick={handleLogout}
             disabled={loggingOut}
           >
-            {loggingOut ? "Logging out..." : "↪ Log out"}
+            <span aria-hidden="true">↪</span>
+            {loggingOut ? "Logging out..." : "Log out"}
           </button>
 
           <Link to="/" className="dashboard-home-link">
