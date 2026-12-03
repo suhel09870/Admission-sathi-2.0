@@ -24,6 +24,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import CollegeManagement from "./pages/admin/CollegeManagement";
 import ProgramManagement from "./pages/admin/ProgramManagement";
 import ScholarshipManagement from "./pages/admin/ScholarshipManagement";
+import AdminLogin from "./pages/AdminLogin";
 import ImportantDatesManagement from "./pages/admin/ImportantDatesManagement";
 
 import Home from "./pages/Home";
@@ -747,6 +748,11 @@ function App() {
         <Route
           path="/signup"
           element={<Signup />}
+        />
+
+        <Route
+          path="/admin-login"
+          element={<AdminLogin />}
         />
 
         <Route

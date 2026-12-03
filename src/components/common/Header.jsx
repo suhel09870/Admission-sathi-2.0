@@ -49,6 +49,7 @@ export default function Header() {
       </Link>
 
       <div className="auth-links">
+        <Link to="/admin-login" className="login-link">Admin Login</Link>
         <Button to="/login" className="login-link" pill>
           <LineIcon name="user" size={16} /> Login
         </Button>
@@ -80,7 +81,8 @@ export default function Header() {
           </Link>
         ))}
         <div className="mobile-menu-divider"></div>
-        <Link to="/login" className="mobile-login" onClick={closeMenu}>Login</Link>
+        <Link to="/admin-login" className="mobile-login" onClick={closeMenu}>Admin Login</Link>
+        <Link to="/login" className="mobile-login" onClick={closeMenu}>Student Login</Link>
         <Link to="/signup" className="mobile-signup" onClick={closeMenu}>Sign Up</Link>
       </nav>
     </header>
