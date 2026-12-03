@@ -23,6 +23,12 @@ export default function AdminLayout({ children }) {
     path: location.pathname,
   });
 
+  const [adminProfile, setAdminProfile] = useState({
+    name: "Admin",
+    email: "",
+    avatarUrl: "",
+  });
+
   const sidebarOpen =
     sidebarState.open && sidebarState.path === location.pathname;
 
@@ -32,6 +38,42 @@ export default function AdminLayout({ children }) {
       path: location.pathname,
     });
   }, [location.pathname]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadAdminProfile() {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) return;
+
+      const { data } = await supabase
+        .from("profiles")
+        .select("full_name, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!isMounted) return;
+
+      setAdminProfile({
+        name:
+          data?.full_name?.trim() ||
+          user.user_metadata?.full_name?.trim() ||
+          "Admin",
+        email: user.email || "",
+        avatarUrl: data?.avatar_url || "",
+      });
+    }
+
+    loadAdminProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -93,6 +135,27 @@ export default function AdminLayout({ children }) {
         <div className="admin-brand">
           <strong>Admission Saathi</strong>
           <span>Admin Panel</span>
+        </div>
+
+        <div className="admin-profile-card">
+          <div className="admin-profile-avatar">
+            {adminProfile.avatarUrl ? (
+              <img
+                src={adminProfile.avatarUrl}
+                alt={`${adminProfile.name} profile`}
+              />
+            ) : (
+              adminProfile.name.charAt(0).toUpperCase()
+            )}
+          </div>
+
+          <div className="admin-profile-info">
+            <strong>{adminProfile.name}</strong>
+            <span>{adminProfile.email}</span>
+            <span className="admin-role-badge">
+              ADMINISTRATOR
+            </span>
+          </div>
         </div>
 
         <nav className="admin-navigation" aria-label="Admin navigation">
