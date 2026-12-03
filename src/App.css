@@ -18010,3 +18010,140 @@ body {
     flex: 1;
   }
 }
+/* My Applications - College Card Layout Fix */
+.colleges-page:has(.results-header h2) .college-list {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.colleges-page:has(.results-header h2) .college-card {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) minmax(150px, 180px);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.colleges-page:has(.results-header h2) .college-logo,
+.colleges-page:has(.results-header h2) .college-info,
+.colleges-page:has(.results-header h2) .college-actions {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.colleges-page:has(.results-header h2) .college-info {
+  width: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.colleges-page:has(.results-header h2) .college-info h3,
+.colleges-page:has(.results-header h2) .college-location,
+.colleges-page:has(.results-header h2) .college-meta,
+.colleges-page:has(.results-header h2) .college-info p {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.colleges-page:has(.results-header h2) .college-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.colleges-page:has(.results-header h2) .college-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.colleges-page:has(.results-header h2) .college-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  width: 100%;
+}
+
+.colleges-page:has(.results-header h2) .college-actions a,
+.colleges-page:has(.results-header h2) .college-actions button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  box-sizing: border-box;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .colleges-page:has(.results-header h2) .college-card {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .colleges-page:has(.results-header h2) .college-actions {
+    grid-column: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 4px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .colleges-page:has(.results-header h2) .college-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: start;
+    gap: 13px;
+    width: 100%;
+    padding: 16px;
+  }
+
+  .colleges-page:has(.results-header h2) .college-logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .colleges-page:has(.results-header h2) .college-info {
+    width: auto;
+    min-width: 0;
+  }
+
+  .colleges-page:has(.results-header h2) .college-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .colleges-page:has(.results-header h2) .college-actions a,
+  .colleges-page:has(.results-header h2) .college-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 380px) {
+  .colleges-page:has(.results-header h2) .college-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
