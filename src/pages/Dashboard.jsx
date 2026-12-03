@@ -8,6 +8,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [savedCount, setSavedCount] = useState(0);
+  const [notifications, setNotifications] = useState([]);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const [applicationStats, setApplicationStats] = useState({
@@ -29,7 +30,25 @@ export default function Dashboard() {
       if (!user) {
         setProfile(null);
         setSavedCount(0);
+        setNotifications([]);
         return;
+      }
+
+      // Student notifications
+      const {
+        data: notificationData,
+        error: notificationError,
+      } = await supabase
+        .from("notifications")
+        .select("id, title, message, is_read, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (notificationError) {
+        console.error("Dashboard notifications error:", notificationError);
+      } else {
+        setNotifications(notificationData || []);
       }
 
       // Student profile
@@ -123,6 +142,26 @@ export default function Dashboard() {
 
     loadDashboard();
   }, []);
+
+  async function markNotificationRead(notificationId) {
+    const { error } = await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId);
+
+    if (error) {
+      console.error("Mark notification read error:", error);
+      return;
+    }
+
+    setNotifications((previous) =>
+      previous.map((notification) =>
+        notification.id === notificationId
+          ? { ...notification, is_read: true }
+          : notification
+      )
+    );
+  }
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -411,6 +450,137 @@ export default function Dashboard() {
               </strong>
             </div>
           </div>
+        </section>
+
+        {/* Student Notifications */}
+        <section
+          className="dashboard-notifications"
+          style={{
+            marginBottom: "30px",
+            padding: "24px",
+            background: "#ffffff",
+            border: "1px solid #e5e7eb",
+            borderRadius: "18px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "12px",
+              flexWrap: "wrap",
+              marginBottom: "18px",
+            }}
+          >
+            <div>
+              <span className="page-eyebrow">
+                NOTIFICATIONS
+              </span>
+              <h2 style={{ margin: "7px 0 0", color: "#111827" }}>
+                Updates & Notifications
+              </h2>
+            </div>
+
+            <span
+              style={{
+                padding: "7px 12px",
+                borderRadius: "20px",
+                background: "#eff6ff",
+                color: "#1d4ed8",
+                fontSize: "13px",
+                fontWeight: "700",
+              }}
+            >
+              {notifications.filter((item) => !item.is_read).length} Unread
+            </span>
+          </div>
+
+          {notifications.length === 0 ? (
+            <p style={{ color: "#6b7280", margin: 0 }}>
+              No notifications yet. Application updates will appear here.
+            </p>
+          ) : (
+            <div style={{ display: "grid", gap: "12px" }}>
+              {notifications.map((notification) => (
+                <div
+                  key={notification.id}
+                  style={{
+                    padding: "16px",
+                    borderRadius: "12px",
+                    border: "1px solid #e5e7eb",
+                    background: notification.is_read ? "#ffffff" : "#f0fdf4",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <strong style={{ color: "#111827" }}>
+                      {notification.title}
+                    </strong>
+
+                    {!notification.is_read && (
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: "700",
+                          color: "#15803d",
+                        }}
+                      >
+                        NEW
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    style={{
+                      margin: "8px 0",
+                      color: "#4b5563",
+                      lineHeight: "1.6",
+                    }}
+                  >
+                    {notification.message}
+                  </p>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "10px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span style={{ fontSize: "12px", color: "#9ca3af" }}>
+                      {new Date(notification.created_at).toLocaleString()}
+                    </span>
+
+                    {!notification.is_read && (
+                      <button
+                        type="button"
+                        onClick={() => markNotificationRead(notification.id)}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          color: "#15803d",
+                          fontWeight: "700",
+                          cursor: "pointer",
+                        }}
+                      >
+                        Mark as read
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <div className="dashboard-grid">

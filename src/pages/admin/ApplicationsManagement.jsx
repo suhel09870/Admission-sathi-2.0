@@ -44,16 +44,39 @@ async function updateApplicationStatus(application) {
   if (updateError) {
     console.error("Status update error:", updateError);
     setError(updateError.message);
-  } else {
-    setApplications((previous) =>
-      previous.map((item) =>
-        item.id === application.id
-          ? { ...item, status: newStatus }
-          : item
-      )
-    );
+    setSavingId(null);
+    return;
+  }
 
-    setSuccessMessage("Application status updated successfully.");
+  setApplications((previous) =>
+    previous.map((item) =>
+      item.id === application.id
+        ? { ...item, status: newStatus }
+        : item
+    )
+  );
+
+  const collegeName =
+    application.colleges?.name || "your selected college";
+
+  const { error: notificationError } = await supabase
+    .from("notifications")
+    .insert({
+      user_id: application.user_id,
+      application_id: application.id,
+      title: "Application Status Updated",
+      message: `Your application for ${collegeName} is now ${newStatus}.`,
+    });
+
+  if (notificationError) {
+    console.error("Notification error:", notificationError);
+    setSuccessMessage(
+      "Application status updated, but notification could not be sent."
+    );
+  } else {
+    setSuccessMessage(
+      "Application status updated and student notified successfully."
+    );
   }
 
   setSavingId(null);
