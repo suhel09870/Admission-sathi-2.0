@@ -18256,3 +18256,67 @@ body {
     flex: 1 1 100%;
   }
 }
+
+/* FINAL FIX: Important Dates independent full-width layout */
+.colleges-page.important-dates-page:has(.results-header h2) .college-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1200px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-template-columns: none !important;
+  box-sizing: border-box !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-logo {
+  flex: 0 0 48px !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-info {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-actions {
+  flex: 0 0 150px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+}
+
+.colleges-page.important-dates-page:has(.results-header h2) .college-info h3,
+.colleges-page.important-dates-page:has(.results-header h2) .college-info p {
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+@media (max-width: 650px) {
+  .colleges-page.important-dates-page:has(.results-header h2) .college-card {
+    flex-wrap: wrap !important;
+    padding: 16px !important;
+    gap: 13px !important;
+  }
+
+  .colleges-page.important-dates-page:has(.results-header h2) .college-actions {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+}
