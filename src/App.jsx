@@ -126,6 +126,23 @@ function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const [documents, setDocuments] = useState([]);
+  const [documentsLoading, setDocumentsLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [documentError, setDocumentError] = useState("");
+  const [documentMessage, setDocumentMessage] = useState("");
+
+  const profileFields = [
+    fullName,
+    phone,
+    city,
+    preferredCourse,
+  ];
+
+  const profileCompletion = Math.round(
+    (profileFields.filter((field) => field.trim()).length / 4) * 100
+  );
+
 
   useEffect(() => {
     let isMounted = true;
@@ -168,6 +185,8 @@ function ProfilePage() {
         setPhone(data?.phone || "");
         setCity(data?.city || "");
         setPreferredCourse(data?.preferred_course || "");
+
+        await loadDocuments(user.id);
       } catch (loadError) {
         console.error("Profile load error:", loadError);
         if (isMounted) {
@@ -183,6 +202,128 @@ function ProfilePage() {
       isMounted = false;
     };
   }, []);
+
+  async function loadDocuments(userId) {
+    setDocumentsLoading(true);
+    setDocumentError("");
+
+    try {
+      const { data, error: listError } = await supabase.storage
+        .from("student-documents")
+        .list(userId, {
+          limit: 100,
+          sortBy: { column: "created_at", order: "desc" },
+        });
+
+      if (listError) throw listError;
+
+      setDocuments(
+        (data || []).filter((file) => file.name && file.id).map((file) => ({
+          ...file,
+          path: `${userId}/${file.name}`,
+        }))
+      );
+    } catch (loadError) {
+      console.error("Document load error:", loadError);
+      setDocumentError(loadError.message || "Documents could not be loaded.");
+    } finally {
+      setDocumentsLoading(false);
+    }
+  }
+
+  async function handleDocumentUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file || !user) return;
+
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setDocumentError("Only PDF, JPG, PNG and WEBP files are allowed.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setDocumentError("File size must not exceed 5 MB.");
+      return;
+    }
+
+    setUploading(true);
+    setDocumentError("");
+    setDocumentMessage("");
+
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${user.id}/${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("student-documents")
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      await loadDocuments(user.id);
+      setDocumentMessage("Document uploaded successfully.");
+    } catch (uploadError) {
+      console.error("Document upload error:", uploadError);
+      setDocumentError(uploadError.message || "Document upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleViewDocument(filePath, download = false) {
+    setDocumentError("");
+
+    const { data, error: urlError } = await supabase.storage
+      .from("student-documents")
+      .createSignedUrl(filePath, 60, {
+        download,
+      });
+
+    if (urlError) {
+      setDocumentError(urlError.message || "Document could not be opened.");
+      return;
+    }
+
+    if (data?.signedUrl) {
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  async function handleDeleteDocument(filePath) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this document?"
+    );
+
+    if (!confirmed) return;
+
+    setDocumentError("");
+    setDocumentMessage("");
+
+    const { error: deleteError } = await supabase.storage
+      .from("student-documents")
+      .remove([filePath]);
+
+    if (deleteError) {
+      setDocumentError(deleteError.message || "Document could not be deleted.");
+      return;
+    }
+
+    setDocuments((current) =>
+      current.filter((document) => document.path !== filePath)
+    );
+    setDocumentMessage("Document deleted successfully.");
+  }
 
   async function handleSave(event) {
     event.preventDefault();
@@ -344,6 +485,35 @@ function ProfilePage() {
           </p>
         </div>
 
+
+        <div
+          style={{
+            background: "#fff",
+            padding: "24px",
+            borderRadius: "18px",
+            border: "1px solid #e5e7eb",
+            marginBottom: "22px",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
+            <strong style={{ color: "#111827" }}>Profile Completion</strong>
+            <strong style={{ color: "#65a832" }}>{profileCompletion}%</strong>
+          </div>
+          <div style={{ height: "10px", background: "#edf0f4", borderRadius: "20px", overflow: "hidden" }}>
+            <div
+              style={{
+                width: `${profileCompletion}%`,
+                height: "100%",
+                background: "#78c043",
+                borderRadius: "20px",
+                transition: "width 0.3s ease",
+              }}
+            />
+          </div>
+          <p style={{ color: "#6b7280", fontSize: "13px", margin: "12px 0 0" }}>
+            Complete your name, phone, city and preferred course to finish your profile.
+          </p>
+        </div>
 
         <div
           style={{
@@ -605,6 +775,107 @@ function ProfilePage() {
             </button>
 
           </form>
+
+          <div
+            style={{
+              marginTop: "38px",
+              paddingTop: "28px",
+              borderTop: "1px solid #e5e7eb",
+            }}
+          >
+            <h2 style={{ color: "#111827", fontSize: "22px", margin: "0 0 8px" }}>
+              My Documents
+            </h2>
+            <p style={{ color: "#6b7280", fontSize: "14px", margin: "0 0 20px" }}>
+              Securely store your marksheets, certificates and admission documents.
+              PDF, JPG, PNG and WEBP files up to 5 MB are supported.
+            </p>
+
+            <label
+              style={{
+                display: "inline-block",
+                padding: "12px 18px",
+                background: "#111827",
+                color: "#fff",
+                borderRadius: "10px",
+                fontWeight: "700",
+                cursor: uploading ? "not-allowed" : "pointer",
+                opacity: uploading ? 0.7 : 1,
+              }}
+            >
+              {uploading ? "Uploading..." : "+ Upload Document"}
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                onChange={handleDocumentUpload}
+                disabled={uploading}
+                style={{ display: "none" }}
+              />
+            </label>
+
+            {documentError && (
+              <p style={{ color: "#dc2626", background: "#fef2f2", padding: "11px 13px", borderRadius: "9px", marginTop: "16px" }}>
+                {documentError}
+              </p>
+            )}
+
+            {documentMessage && (
+              <p style={{ color: "#15803d", background: "#f0fdf4", padding: "11px 13px", borderRadius: "9px", marginTop: "16px" }}>
+                {documentMessage}
+              </p>
+            )}
+
+            <div style={{ marginTop: "22px" }}>
+              {documentsLoading ? (
+                <p style={{ color: "#6b7280" }}>Loading documents...</p>
+              ) : documents.length === 0 ? (
+                <div style={{ padding: "22px", background: "#f9fafb", border: "1px dashed #d1d5db", borderRadius: "12px", textAlign: "center" }}>
+                  <p style={{ color: "#6b7280", margin: 0 }}>No documents uploaded yet.</p>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gap: "12px" }}>
+                  {documents.map((document) => (
+                    <div
+                      key={document.id}
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "12px",
+                        padding: "15px",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: "12px",
+                      }}
+                    >
+                      <div style={{ minWidth: 0, flex: "1 1 180px" }}>
+                        <strong style={{ display: "block", color: "#111827", overflowWrap: "anywhere" }}>
+                          {document.name}
+                        </strong>
+                        <span style={{ color: "#6b7280", fontSize: "12px" }}>
+                          {document.metadata?.size
+                            ? `${(document.metadata.size / 1024).toFixed(1)} KB`
+                            : "Uploaded document"}
+                        </span>
+                      </div>
+
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                        <button type="button" onClick={() => handleViewDocument(document.path)} style={{ padding: "8px 12px", border: "1px solid #d1d5db", borderRadius: "8px", background: "#fff", cursor: "pointer" }}>
+                          View
+                        </button>
+                        <button type="button" onClick={() => handleViewDocument(document.path, true)} style={{ padding: "8px 12px", border: "1px solid #d1d5db", borderRadius: "8px", background: "#fff", cursor: "pointer" }}>
+                          Download
+                        </button>
+                        <button type="button" onClick={() => handleDeleteDocument(document.path)} style={{ padding: "8px 12px", border: "1px solid #fecaca", borderRadius: "8px", background: "#fff", color: "#dc2626", cursor: "pointer" }}>
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
 
         </div>
 
