@@ -17757,3 +17757,202 @@ body {
     flex-direction: column;
   }
 }
+
+/* Admin Application Management */
+.admin-applications-management {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.admin-application-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-application-stat {
+  display: grid;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid #e7eee9;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-application-stat:hover,
+.admin-application-stat.active {
+  border-color: #258653;
+  background: #f2f8f4;
+}
+
+.admin-application-stat span {
+  color: #718078;
+  font-size: 12px;
+}
+
+.admin-application-stat strong {
+  color: #17643c;
+  font-size: 23px;
+}
+
+.admin-application-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+  padding: 17px 20px;
+  border: 1px solid #e7eee9;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.admin-application-toolbar strong {
+  color: #365443;
+  font-size: 14px;
+}
+
+.admin-application-toolbar input {
+  width: min(100%, 340px);
+  padding: 11px 14px;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+}
+
+.admin-application-toolbar input:focus {
+  border-color: #258653;
+  box-shadow: 0 0 0 3px rgba(37, 134, 83, 0.1);
+}
+
+.admin-application-list {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-application-card {
+  padding: 20px;
+  border: 1px solid #e7eee9;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(24, 59, 42, 0.035);
+}
+
+.admin-application-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.admin-application-card-heading h3 {
+  margin: 0 0 5px;
+  color: #17643c;
+  font-size: 16px;
+}
+
+.admin-application-card-heading > div > span {
+  color: #718078;
+  font-size: 12px;
+}
+
+.admin-application-status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #edf7f0;
+  color: #17643c;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-application-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  padding-top: 17px;
+}
+
+.admin-application-details > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-application-details span {
+  color: #718078;
+  font-size: 11px;
+}
+
+.admin-application-details strong {
+  color: #365443;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-application-notes {
+  margin: 16px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #edf1ee;
+  color: #53675b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .admin-application-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-application-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-application-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .admin-application-stat {
+    padding: 13px;
+  }
+
+  .admin-application-stat strong {
+    font-size: 20px;
+  }
+
+  .admin-application-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .admin-application-toolbar input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin-application-card {
+    padding: 16px;
+  }
+
+  .admin-application-card-heading {
+    flex-direction: column;
+  }
+
+  .admin-application-details {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+}

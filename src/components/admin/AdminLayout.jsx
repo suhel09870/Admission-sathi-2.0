@@ -9,6 +9,7 @@ import { supabase } from "../../lib/supabase";
 const adminLinks = [
   { label: "Dashboard", path: "/admin" },
   { label: "Students", path: "/admin/students" },
+  { label: "Applications", path: "/admin/applications" },
   { label: "Colleges", path: "/admin/colleges" },
   { label: "Programs", path: "/admin/programs" },
   { label: "Scholarships", path: "/admin/scholarships" },
