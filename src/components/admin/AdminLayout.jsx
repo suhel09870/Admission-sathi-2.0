@@ -27,8 +27,12 @@ export default function AdminLayout({ children }) {
     name: "Admin",
     email: "",
     avatarUrl: "",
+    phone: "",
+    city: "",
+    preferredCourse: "",
   });
 
+  const [profileOpen, setProfileOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
 
@@ -52,7 +56,7 @@ export default function AdminLayout({ children }) {
 
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, avatar_url")
+      .select("full_name, avatar_url, phone, city, preferred_course")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -73,6 +77,9 @@ export default function AdminLayout({ children }) {
         "Admin",
       email: user.email || "",
       avatarUrl: signedAvatarUrl,
+      phone: data?.phone || "",
+      city: data?.city || "",
+      preferredCourse: data?.preferred_course || "",
     });
   }, []);
 
@@ -186,6 +193,7 @@ export default function AdminLayout({ children }) {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
+        setProfileOpen(false);
       }
     }
 
@@ -245,7 +253,12 @@ export default function AdminLayout({ children }) {
         </div>
 
         <div className="admin-profile-card">
-          <div className="admin-profile-avatar">
+          <button
+            type="button"
+            className="admin-profile-avatar admin-profile-avatar-button"
+            onClick={() => setProfileOpen(true)}
+            aria-label="View full admin profile"
+          >
             {adminProfile.avatarUrl ? (
               <img
                 src={adminProfile.avatarUrl}
@@ -254,10 +267,16 @@ export default function AdminLayout({ children }) {
             ) : (
               adminProfile.name.charAt(0).toUpperCase()
             )}
-          </div>
+          </button>
 
           <div className="admin-profile-info">
-            <strong>{adminProfile.name}</strong>
+            <button
+              type="button"
+              className="admin-profile-name-button"
+              onClick={() => setProfileOpen(true)}
+            >
+              {adminProfile.name}
+            </button>
             <span>{adminProfile.email}</span>
             <span className="admin-role-badge">
               ADMINISTRATOR
@@ -307,6 +326,84 @@ export default function AdminLayout({ children }) {
           Logout
         </button>
       </aside>
+
+      {profileOpen && (
+        <div
+          className="admin-profile-modal-backdrop"
+          onClick={() => setProfileOpen(false)}
+        >
+          <section
+            className="admin-profile-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-profile-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="admin-profile-modal-close"
+              onClick={() => setProfileOpen(false)}
+              aria-label="Close profile"
+            >
+              ×
+            </button>
+
+            <div className="admin-profile-modal-photo">
+              {adminProfile.avatarUrl ? (
+                <img
+                  src={adminProfile.avatarUrl}
+                  alt={`${adminProfile.name} full profile`}
+                />
+              ) : (
+                adminProfile.name.charAt(0).toUpperCase()
+              )}
+            </div>
+
+            <h2 id="admin-profile-modal-title">
+              {adminProfile.name}
+            </h2>
+
+            <span className="admin-profile-modal-role">
+              ADMINISTRATOR
+            </span>
+
+            <div className="admin-profile-details">
+              <div>
+                <span>Email</span>
+                <strong>{adminProfile.email || "Not provided"}</strong>
+              </div>
+              <div>
+                <span>Phone</span>
+                <strong>{adminProfile.phone || "Not provided"}</strong>
+              </div>
+              <div>
+                <span>City</span>
+                <strong>{adminProfile.city || "Not provided"}</strong>
+              </div>
+              <div>
+                <span>Preferred Course</span>
+                <strong>{adminProfile.preferredCourse || "Not provided"}</strong>
+              </div>
+            </div>
+
+            {photoMessage && (
+              <p className="admin-photo-message" role="status">
+                {photoMessage}
+              </p>
+            )}
+
+            <label className="admin-profile-modal-upload">
+              {uploading ? "Uploading..." : "Change Profile Photo"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoUpload}
+                disabled={uploading}
+              />
+            </label>
+          </section>
+        </div>
+      )}
 
       <main className="admin-main">
         {children}
