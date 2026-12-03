@@ -83,7 +83,7 @@ export default function ImportantDates() {
 
   if (loading) {
     return (
-      <main className="colleges-page">
+      <main className="colleges-page important-dates-page">
         <section className="college-hero">
           <span className="page-eyebrow">
             IMPORTANT DATES
@@ -101,7 +101,7 @@ export default function ImportantDates() {
   }
 
   return (
-    <main className="colleges-page">
+    <main className="colleges-page important-dates-page">
       <section className="college-hero">
         <div>
           <span className="page-eyebrow">

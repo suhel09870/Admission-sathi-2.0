@@ -18147,3 +18147,112 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Isolated layout: My Applications */
+.colleges-page.my-applications-page .college-content {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.colleges-page.my-applications-page .college-results,
+.colleges-page.my-applications-page .college-list {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.colleges-page.my-applications-page:has(.results-header h2) .college-card {
+  grid-template-columns: 58px minmax(0, 1fr) minmax(130px, 180px);
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.colleges-page.my-applications-page .college-info,
+.colleges-page.my-applications-page .college-actions {
+  min-width: 0;
+}
+
+.colleges-page.my-applications-page .college-info h3,
+.colleges-page.my-applications-page .college-location {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.colleges-page.my-applications-page .college-actions {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
+  align-items: stretch;
+}
+
+/* Isolated layout: Important Dates */
+.colleges-page.important-dates-page .college-content,
+.colleges-page.important-dates-page .college-results,
+.colleges-page.important-dates-page .college-list {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.colleges-page.important-dates-page .college-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.colleges-page.important-dates-page .college-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.colleges-page.important-dates-page .college-info h3,
+.colleges-page.important-dates-page .college-info p {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.colleges-page.important-dates-page .college-actions {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .colleges-page.my-applications-page .college-card {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .colleges-page.my-applications-page .college-actions {
+    grid-column: 2;
+  }
+
+  .colleges-page.important-dates-page .college-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .colleges-page.my-applications-page .college-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+    padding: 16px;
+    gap: 13px;
+  }
+
+  .colleges-page.my-applications-page .college-actions {
+    grid-column: 1 / -1;
+  }
+
+  .colleges-page.important-dates-page .college-card {
+    padding: 16px !important;
+    gap: 13px !important;
+  }
+
+  .colleges-page.important-dates-page .college-actions {
+    flex: 1 1 100%;
+  }
+}

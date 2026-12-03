@@ -238,7 +238,7 @@ export default function MyApplications() {
 
   if (loading) {
     return (
-      <main className="colleges-page">
+      <main className="colleges-page my-applications-page">
         <section className="college-hero">
           <span className="page-eyebrow">
             MY APPLICATIONS
@@ -255,7 +255,7 @@ export default function MyApplications() {
   }
 
   return (
-    <main className="colleges-page">
+    <main className="colleges-page my-applications-page">
       <section className="college-hero">
         <div>
           <span className="page-eyebrow">
