@@ -17271,3 +17271,51 @@ body {
     height: 125px;
   }
 }
+
+/* Full-size Admin Profile Image Preview */
+.admin-profile-modal-photo-button {
+  padding: 0;
+  border: 4px solid #dcebe0;
+  cursor: zoom-in;
+}
+
+.admin-profile-modal-photo-button:disabled {
+  cursor: default;
+}
+
+.admin-image-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 20px;
+  background: rgba(0, 0, 0, 0.94);
+  cursor: zoom-out;
+}
+
+.admin-image-preview-image {
+  display: block;
+  max-width: 95vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 5px;
+  cursor: default;
+}
+
+.admin-image-preview-close {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 30px;
+  cursor: pointer;
+}

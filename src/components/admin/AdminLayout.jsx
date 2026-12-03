@@ -33,6 +33,7 @@ export default function AdminLayout({ children }) {
   });
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
 
@@ -194,6 +195,7 @@ export default function AdminLayout({ children }) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
         setProfileOpen(false);
+        setImagePreviewOpen(false);
       }
     }
 
@@ -348,7 +350,17 @@ export default function AdminLayout({ children }) {
               ×
             </button>
 
-            <div className="admin-profile-modal-photo">
+            <button
+              type="button"
+              className="admin-profile-modal-photo admin-profile-modal-photo-button"
+              onClick={() => {
+                if (adminProfile.avatarUrl) {
+                  setImagePreviewOpen(true);
+                }
+              }}
+              aria-label="Open full-size profile photo"
+              disabled={!adminProfile.avatarUrl}
+            >
               {adminProfile.avatarUrl ? (
                 <img
                   src={adminProfile.avatarUrl}
@@ -357,7 +369,7 @@ export default function AdminLayout({ children }) {
               ) : (
                 adminProfile.name.charAt(0).toUpperCase()
               )}
-            </div>
+            </button>
 
             <h2 id="admin-profile-modal-title">
               {adminProfile.name}
@@ -402,6 +414,29 @@ export default function AdminLayout({ children }) {
               />
             </label>
           </section>
+        </div>
+      )}
+
+      {imagePreviewOpen && adminProfile.avatarUrl && (
+        <div
+          className="admin-image-preview-backdrop"
+          onClick={() => setImagePreviewOpen(false)}
+          role="presentation"
+        >
+          <button
+            type="button"
+            className="admin-image-preview-close"
+            onClick={() => setImagePreviewOpen(false)}
+            aria-label="Close image preview"
+          >
+            ×
+          </button>
+          <img
+            className="admin-image-preview-image"
+            src={adminProfile.avatarUrl}
+            alt={`${adminProfile.name} profile photo enlarged`}
+            onClick={(event) => event.stopPropagation()}
+          />
         </div>
       )}
 
