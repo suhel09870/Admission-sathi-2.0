@@ -10,6 +10,9 @@ export default function Dashboard() {
   const [savedCount, setSavedCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+  const [dashboardReload, setDashboardReload] = useState(0);
 
   const [applicationStats, setApplicationStats] = useState({
     total: 0,
@@ -20,128 +23,130 @@ export default function Dashboard() {
   });
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadDashboard() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      setDashboardLoading(true);
+      setDashboardError("");
 
-      setUser(user);
+      try {
+        const {
+          data: { user: currentUser },
+          error: authError,
+        } = await supabase.auth.getUser();
 
-      if (!user) {
-        setProfile(null);
-        setSavedCount(0);
-        setNotifications([]);
-        return;
-      }
+        if (authError) throw authError;
+        if (cancelled) return;
 
-      // Student notifications
-      const {
-        data: notificationData,
-        error: notificationError,
-      } = await supabase
-        .from("notifications")
-        .select("id, title, message, is_read, created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
+        setUser(currentUser);
 
-      if (notificationError) {
-        console.error("Dashboard notifications error:", notificationError);
-      } else {
-        setNotifications(notificationData || []);
-      }
-
-      // Student profile
-      const {
-        data: profileData,
-        error: profileError,
-      } = await supabase
-        .from("profiles")
-        .select("full_name, preferred_course")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Dashboard profile error:", profileError);
-      } else {
-        setProfile(profileData);
-      }
-
-      // Saved colleges
-      const {
-        count: savedCollegeCount,
-        error: savedError,
-      } = await supabase
-        .from("saved_colleges")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("user_id", user.id);
-
-      if (savedError) {
-        console.error(
-          "Saved college count error:",
-          savedError
-        );
-      } else {
-        setSavedCount(savedCollegeCount || 0);
-      }
-
-      // Applications
-      const {
-        data: applications,
-        error: applicationsError,
-      } = await supabase
-        .from("applications")
-        .select("id, status")
-        .eq("user_id", user.id);
-
-      if (applicationsError) {
-        console.error(
-          "Application stats error:",
-          applicationsError
-        );
-        return;
-      }
-
-      const stats = {
-        total: applications?.length || 0,
-        planning: 0,
-        applied: 0,
-        accepted: 0,
-        rejected: 0,
-      };
-
-      (applications || []).forEach((application) => {
-        const status = (
-          application.status || "Planning"
-        ).toLowerCase();
-
-        if (
-          status === "planning" ||
-          status === "preparing"
-        ) {
-          stats.planning++;
-        } else if (
-          status === "applied" ||
-          status === "submitted" ||
-          status === "under review" ||
-          status === "shortlisted"
-        ) {
-          stats.applied++;
-        } else if (status === "accepted") {
-          stats.accepted++;
-        } else if (status === "rejected") {
-          stats.rejected++;
+        if (!currentUser) {
+          setProfile(null);
+          setSavedCount(0);
+          setNotifications([]);
+          setApplicationStats({
+            total: 0,
+            planning: 0,
+            applied: 0,
+            accepted: 0,
+            rejected: 0,
+          });
+          return;
         }
-      });
 
-      setApplicationStats(stats);
+        const {
+          data: notificationData,
+          error: notificationError,
+        } = await supabase
+          .from("notifications")
+          .select("id, title, message, is_read, created_at")
+          .eq("user_id", currentUser.id)
+          .order("created_at", { ascending: false })
+          .limit(10);
+
+        if (notificationError) throw notificationError;
+
+        const {
+          data: profileData,
+          error: profileError,
+        } = await supabase
+          .from("profiles")
+          .select("full_name, preferred_course")
+          .eq("id", currentUser.id)
+          .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        const {
+          count: savedCollegeCount,
+          error: savedError,
+        } = await supabase
+          .from("saved_colleges")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", currentUser.id);
+
+        if (savedError) throw savedError;
+
+        const {
+          data: applications,
+          error: applicationsError,
+        } = await supabase
+          .from("applications")
+          .select("id, status")
+          .eq("user_id", currentUser.id);
+
+        if (applicationsError) throw applicationsError;
+        if (cancelled) return;
+
+        const stats = {
+          total: applications?.length || 0,
+          planning: 0,
+          applied: 0,
+          accepted: 0,
+          rejected: 0,
+        };
+
+        (applications || []).forEach((application) => {
+          const status = (application.status || "Planning").toLowerCase();
+
+          if (status === "planning" || status === "preparing") {
+            stats.planning++;
+          } else if (
+            status === "applied" ||
+            status === "submitted" ||
+            status === "under review" ||
+            status === "shortlisted"
+          ) {
+            stats.applied++;
+          } else if (status === "accepted") {
+            stats.accepted++;
+          } else if (status === "rejected") {
+            stats.rejected++;
+          }
+        });
+
+        setNotifications(notificationData || []);
+        setProfile(profileData);
+        setSavedCount(savedCollegeCount || 0);
+        setApplicationStats(stats);
+      } catch (error) {
+        console.error("Dashboard loading error:", error);
+        if (!cancelled) {
+          setDashboardError(
+            error?.message || "Unable to load dashboard data. Please try again."
+          );
+        }
+      } finally {
+        if (!cancelled) setDashboardLoading(false);
+      }
     }
 
     loadDashboard();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dashboardReload]);
 
   async function markNotificationRead(notificationId) {
     const { error } = await supabase
@@ -187,7 +192,28 @@ export default function Dashboard() {
 
   return (
     <main className="dashboard-page">
-      <section className="dashboard-container">
+      <section className="dashboard-container" data-dashboard-state={dashboardLoading ? "loading" : dashboardError ? "error" : "ready"}>
+        {dashboardLoading && (
+          <div className="dashboard-status" role="status" aria-live="polite">
+            <span className="dashboard-spinner" />
+            <h2>Loading your dashboard...</h2>
+            <p>Please wait while we fetch your admission details.</p>
+          </div>
+        )}
+
+        {dashboardError && (
+          <div className="dashboard-status dashboard-status-error" role="alert">
+            <h2>Dashboard could not be loaded</h2>
+            <p>{dashboardError}</p>
+            <button
+              type="button"
+              className="dashboard-retry-button"
+              onClick={() => setDashboardReload((value) => value + 1)}
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
         <div className="dashboard-welcome">
           <div>
