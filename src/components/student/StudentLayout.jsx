@@ -41,10 +41,50 @@ export default function StudentLayout({ children }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const unreadCount = notifications.filter((item) => !item.is_read).length;
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadNotifications() {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user || cancelled) return;
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id, title, message, is_read, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (error) {
+        console.error("Notification loading error:", error);
+        return;
+      }
+      if (!cancelled) setNotifications(data || []);
+    }
+    loadNotifications();
+    return () => { cancelled = true; };
+  }, []);
+
+  async function markNotificationRead(id) {
+    const { error } = await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", id);
+    if (error) {
+      console.error("Mark notification read error:", error);
+      return;
+    }
+    setNotifications((items) =>
+      items.map((item) => item.id === id ? { ...item, is_read: true } : item)
+    );
+  }
+
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         setSidebarOpen(false);
+        setNotificationsOpen(false);
       }
     }
 
@@ -89,6 +129,27 @@ export default function StudentLayout({ children }) {
         aria-controls="student-sidebar"
       >
         {sidebarOpen ? "✕" : "☰"}
+      </button>
+
+      <button
+        type="button"
+        className="dashboard-notification-toggle"
+        onClick={() => setNotificationsOpen((open) => !open)}
+        aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+        aria-expanded={notificationsOpen}
+        aria-controls="student-notification-drawer"
+      >
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none"
+          stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+          strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+        {unreadCount > 0 && (
+          <span className="dashboard-notification-count">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
       </button>
 
       {sidebarOpen && (
@@ -173,6 +234,50 @@ export default function StudentLayout({ children }) {
           >
             ← Visit public website
           </Link>
+        </div>
+      </aside>
+
+      {notificationsOpen && (
+        <button type="button" className="dashboard-notification-backdrop"
+          onClick={() => setNotificationsOpen(false)} aria-label="Close notifications" />
+      )}
+
+      <aside id="student-notification-drawer"
+        className={`dashboard-notification-drawer${notificationsOpen ? " is-open" : ""}`}
+        aria-hidden={!notificationsOpen} aria-label="Notifications">
+        <div className="dashboard-notification-header">
+          <div>
+            <span className="dashboard-notification-eyebrow">STUDENT UPDATES</span>
+            <h2>Notifications</h2>
+            <p>{unreadCount ? `${unreadCount} unread update${unreadCount === 1 ? "" : "s"}` : "You're all caught up"}</p>
+          </div>
+          <button type="button" className="dashboard-notification-close"
+            onClick={() => setNotificationsOpen(false)} aria-label="Close notifications"
+            tabIndex={notificationsOpen ? 0 : -1}>×</button>
+        </div>
+        <div className="dashboard-notification-list">
+          {notifications.length === 0 ? (
+            <div className="dashboard-notification-empty">
+              <span aria-hidden="true">♧</span>
+              <strong>No notifications yet</strong>
+              <p>Application updates will appear here.</p>
+            </div>
+          ) : notifications.map((item) => (
+            <article key={item.id}
+              className={`dashboard-notification-item${item.is_read ? " is-read" : " is-unread"}`}>
+              <div className="dashboard-notification-item-top">
+                <strong>{item.title || "Admission update"}</strong>
+                {!item.is_read && <span className="dashboard-notification-new">NEW</span>}
+              </div>
+              <p>{item.message}</p>
+              <div className="dashboard-notification-item-footer">
+                <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>
+                {!item.is_read && (
+                  <button type="button" onClick={() => markNotificationRead(item.id)}>Mark as read</button>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </aside>
 
