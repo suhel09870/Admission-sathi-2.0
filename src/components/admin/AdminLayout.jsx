@@ -1,4 +1,9 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import {
+  NavLink,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 
 const adminLinks = [
@@ -11,6 +16,36 @@ const adminLinks = [
 
 export default function AdminLayout({ children }) {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [sidebarState, setSidebarState] = useState({
+    open: false,
+    path: location.pathname,
+  });
+
+  const sidebarOpen =
+    sidebarState.open && sidebarState.path === location.pathname;
+
+  const setSidebarOpen = useCallback((open) => {
+    setSidebarState({
+      open,
+      path: location.pathname,
+    });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [setSidebarOpen]);
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
@@ -20,23 +55,54 @@ export default function AdminLayout({ children }) {
       return;
     }
 
+    setSidebarOpen(false);
     navigate("/login", { replace: true });
+  }
+
+  function closeSidebar() {
+    setSidebarOpen(false);
   }
 
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar">
+      <button
+        type="button"
+        className="admin-menu-toggle"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label={sidebarOpen ? "Close admin menu" : "Open admin menu"}
+        aria-expanded={sidebarOpen}
+        aria-controls="admin-sidebar"
+      >
+        {sidebarOpen ? "✕" : "☰"}
+      </button>
+
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="admin-sidebar-backdrop"
+          onClick={closeSidebar}
+          aria-label="Close admin menu"
+        />
+      )}
+
+      <aside
+        id="admin-sidebar"
+        className={`admin-sidebar${sidebarOpen ? " is-open" : ""}`}
+        aria-hidden={!sidebarOpen}
+      >
         <div className="admin-brand">
           <strong>Admission Saathi</strong>
           <span>Admin Panel</span>
         </div>
 
-        <nav className="admin-navigation">
+        <nav className="admin-navigation" aria-label="Admin navigation">
           {adminLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
               end={link.path === "/admin"}
+              onClick={closeSidebar}
+              tabIndex={sidebarOpen ? 0 : -1}
               className={({ isActive }) =>
                 isActive ? "admin-nav-link active" : "admin-nav-link"
               }
@@ -50,6 +116,7 @@ export default function AdminLayout({ children }) {
           type="button"
           className="admin-logout"
           onClick={handleLogout}
+          tabIndex={sidebarOpen ? 0 : -1}
         >
           Logout
         </button>
