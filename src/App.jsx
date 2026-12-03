@@ -24,6 +24,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import CollegeManagement from "./pages/admin/CollegeManagement";
 import ProgramManagement from "./pages/admin/ProgramManagement";
 import ScholarshipManagement from "./pages/admin/ScholarshipManagement";
+import ImportantDatesManagement from "./pages/admin/ImportantDatesManagement";
 
 import Home from "./pages/Home";
 import Colleges from "./pages/Colleges";
@@ -786,6 +787,18 @@ function App() {
             <AdminRoute>
               <AdminLayout>
                 <ScholarshipManagement />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
+
+
+        <Route
+          path="/admin/important-dates"
+          element={
+            <AdminRoute>
+              <AdminLayout>
+                <ImportantDatesManagement />
               </AdminLayout>
             </AdminRoute>
           }
