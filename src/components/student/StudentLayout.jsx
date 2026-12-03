@@ -1,5 +1,10 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import Logo from "../illustrations/Logo";
 import { supabase } from "../../lib/supabase";
 
@@ -18,8 +23,37 @@ const navigation = [
 
 export default function StudentLayout({ children }) {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [sidebarState, setSidebarState] = useState({
+    open: false,
+    path: location.pathname,
+  });
+  const sidebarOpen =
+    sidebarState.open && sidebarState.path === location.pathname;
+
+  const setSidebarOpen = useCallback((open) => {
+    setSidebarState({
+      open,
+      path: location.pathname,
+    });
+  }, [location.pathname]);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [setSidebarOpen]);
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -36,16 +70,47 @@ export default function StudentLayout({ children }) {
       return;
     }
 
+    setSidebarOpen(false);
     navigate("/login", { replace: true });
+  }
+
+  function closeSidebar() {
+    setSidebarOpen(false);
   }
 
   return (
     <div className="student-dashboard">
-      <aside className="dashboard-sidebar">
+      <button
+        type="button"
+        className="dashboard-menu-toggle"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={sidebarOpen}
+        aria-controls="student-sidebar"
+      >
+        {sidebarOpen ? "✕" : "☰"}
+      </button>
+
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="dashboard-sidebar-backdrop"
+          onClick={closeSidebar}
+          aria-label="Close navigation menu"
+        />
+      )}
+
+      <aside
+        id="student-sidebar"
+        className={`dashboard-sidebar${sidebarOpen ? " is-open" : ""}`}
+        aria-hidden={!sidebarOpen}
+      >
         <Link
           to="/dashboard"
           className="dashboard-sidebar-brand"
           aria-label="Admission Saathi dashboard"
+          onClick={closeSidebar}
+          tabIndex={sidebarOpen ? 0 : -1}
         >
           <span className="dashboard-brand-logo">
             <Logo size={34} />
@@ -64,6 +129,8 @@ export default function StudentLayout({ children }) {
               key={item.path}
               to={item.path}
               end={item.path === "/dashboard"}
+              onClick={closeSidebar}
+              tabIndex={sidebarOpen ? 0 : -1}
               className={({ isActive }) =>
                 `dashboard-nav-link${isActive ? " active" : ""}`
               }
@@ -98,7 +165,12 @@ export default function StudentLayout({ children }) {
             {loggingOut ? "Logging out..." : "Log out"}
           </button>
 
-          <Link to="/" className="dashboard-home-link">
+          <Link
+            to="/"
+            className="dashboard-home-link"
+            onClick={closeSidebar}
+            tabIndex={sidebarOpen ? 0 : -1}
+          >
             ← Visit public website
           </Link>
         </div>
