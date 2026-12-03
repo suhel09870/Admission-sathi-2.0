@@ -29,6 +29,9 @@ export default function AdminLayout({ children }) {
     avatarUrl: "",
   });
 
+  const [uploading, setUploading] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState("");
+
   const sidebarOpen =
     sidebarState.open && sidebarState.path === location.pathname;
 
@@ -39,41 +42,145 @@ export default function AdminLayout({ children }) {
     });
   }, [location.pathname]);
 
+  const loadAdminProfile = useCallback(async () => {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) return;
+
+    const { data } = await supabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    let signedAvatarUrl = "";
+
+    if (data?.avatar_url) {
+      const { data: signedData } = await supabase.storage
+        .from("admin-avatars")
+        .createSignedUrl(data.avatar_url, 3600);
+
+      signedAvatarUrl = signedData?.signedUrl || "";
+    }
+
+    setAdminProfile({
+      name:
+        data?.full_name?.trim() ||
+        user.user_metadata?.full_name?.trim() ||
+        "Admin",
+      email: user.email || "",
+      avatarUrl: signedAvatarUrl,
+    });
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
 
-    async function loadAdminProfile() {
+    async function loadProfile() {
+      await loadAdminProfile();
+      if (!isMounted) return;
+    }
+
+    loadProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [loadAdminProfile]);
+
+  async function handlePhotoUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setPhotoMessage("Only JPG, PNG and WEBP photos are allowed.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setPhotoMessage("Photo size must be 2 MB or less.");
+      return;
+    }
+
+    setUploading(true);
+    setPhotoMessage("");
+
+    try {
       const {
         data: { user },
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (userError || !user) return;
+      if (userError || !user) {
+        throw new Error("Please log in again.");
+      }
 
-      const { data } = await supabase
-        .from("profiles")
-        .select("full_name, avatar_url")
-        .eq("id", user.id)
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
         .maybeSingle();
 
-      if (!isMounted) return;
+      if (roleError || roleData?.role !== "admin") {
+        throw new Error("Only admins can change this photo.");
+      }
 
-      setAdminProfile({
-        name:
-          data?.full_name?.trim() ||
-          user.user_metadata?.full_name?.trim() ||
-          "Admin",
-        email: user.email || "",
-        avatarUrl: data?.avatar_url || "",
-      });
+      const filePath = `${user.id}/avatar`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("admin-avatars")
+        .upload(filePath, file, {
+          upsert: true,
+          contentType: file.type,
+          cacheControl: "3600",
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: filePath })
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      if (!profileData) {
+        throw new Error("Profile record not found. Photo was uploaded but profile could not be updated.");
+      }
+
+      const { data: signedData, error: signedError } =
+        await supabase.storage
+          .from("admin-avatars")
+          .createSignedUrl(filePath, 3600);
+
+      if (signedError) throw signedError;
+
+      setAdminProfile((current) => ({
+        ...current,
+        avatarUrl: signedData.signedUrl,
+      }));
+
+      setPhotoMessage("Profile photo updated successfully.");
+    } catch (error) {
+      console.error("Admin photo upload error:", error);
+      setPhotoMessage(error.message || "Photo upload failed.");
+    } finally {
+      setUploading(false);
     }
-
-    loadAdminProfile();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  }
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -155,8 +262,24 @@ export default function AdminLayout({ children }) {
             <span className="admin-role-badge">
               ADMINISTRATOR
             </span>
+
+            <label className="admin-photo-upload">
+              {uploading ? "Uploading..." : "Change Photo"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoUpload}
+                disabled={uploading}
+              />
+            </label>
           </div>
         </div>
+
+        {photoMessage && (
+          <p className="admin-photo-message" role="status">
+            {photoMessage}
+          </p>
+        )}
 
         <nav className="admin-navigation" aria-label="Admin navigation">
           {adminLinks.map((link) => (

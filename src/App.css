@@ -17086,3 +17086,32 @@ body {
     padding: 10px;
   }
 }
+
+/* Admin Photo Upload */
+.admin-photo-upload {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-photo-upload:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-photo-upload input {
+  display: none;
+}
+
+.admin-photo-message {
+  margin: 7px 5px;
+  color: #d5e7dc;
+  font-size: 11px;
+  line-height: 1.5;
+}
