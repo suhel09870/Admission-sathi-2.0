@@ -17956,3 +17956,57 @@ body {
     gap: 13px;
   }
 }
+/* Admin Application Status Update */
+
+.admin-application-status-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-application-status-control select {
+  min-width: 135px;
+  padding: 8px 10px;
+  border: 1px solid #dce7df;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #365443;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.admin-application-status-control select:focus {
+  border-color: #258653;
+}
+
+.admin-application-status-control button {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #17643c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-application-status-control button:hover:not(:disabled) {
+  background: #258653;
+}
+
+.admin-application-status-control button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .admin-application-status-control {
+    width: 100%;
+  }
+
+  .admin-application-status-control select {
+    flex: 1;
+  }
+}

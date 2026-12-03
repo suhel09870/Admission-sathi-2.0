@@ -19,6 +19,45 @@ export default function ApplicationsManagement() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState(null);
+const [statusUpdates, setStatusUpdates] = useState({});
+const [successMessage, setSuccessMessage] = useState("");
+
+async function updateApplicationStatus(application) {
+  const newStatus =
+    statusUpdates[application.id] ??
+    application.status ??
+    "Planning";
+
+  setSavingId(application.id);
+  setError("");
+  setSuccessMessage("");
+
+  const { error: updateError } = await supabase
+    .from("applications")
+    .update({
+      status: newStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", application.id);
+
+  if (updateError) {
+    console.error("Status update error:", updateError);
+    setError(updateError.message);
+  } else {
+    setApplications((previous) =>
+      previous.map((item) =>
+        item.id === application.id
+          ? { ...item, status: newStatus }
+          : item
+      )
+    );
+
+    setSuccessMessage("Application status updated successfully.");
+  }
+
+  setSavingId(null);
+}
 
   useEffect(() => {
     let active = true;
@@ -154,7 +193,11 @@ export default function ApplicationsManagement() {
           </button>
         ))}
       </div>
-
+      {successMessage && (
+         <p className="admin-application-success">
+           {successMessage}
+         </p>
+          )}
       <div className="admin-application-toolbar">
         <strong>
           {filteredApplications.length.toLocaleString("en-IN")} Applications
@@ -200,9 +243,35 @@ export default function ApplicationsManagement() {
                     </span>
                   </div>
 
-                  <span className="admin-application-status">
-                    {status}
-                  </span>
+                  <div className="admin-application-status-control">
+  <select
+    value={statusUpdates[application.id] ?? status}
+    onChange={(event) =>
+      setStatusUpdates((previous) => ({
+        ...previous,
+        [application.id]: event.target.value,
+      }))
+    }
+    aria-label={`Update status for ${student?.full_name || "student"}`}
+  >
+    {statuses.slice(1).map((option) => (
+      <option key={option} value={option}>
+        {option}
+      </option>
+    ))}
+  </select>
+
+  <button
+    type="button"
+    onClick={() => updateApplicationStatus(application)}
+    disabled={
+      savingId === application.id ||
+      (statusUpdates[application.id] ?? status) === status
+    }
+  >
+    {savingId === application.id ? "Saving..." : "Save Status"}
+  </button>
+</div>
                 </div>
 
                 <div className="admin-application-details">
