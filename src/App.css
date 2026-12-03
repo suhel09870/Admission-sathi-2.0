@@ -17511,3 +17511,58 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Mobile Student Cards */
+.admin-student-mobile-list {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .admin-student-table-wrap {
+    display: none;
+  }
+
+  .admin-student-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-student-mobile-card {
+    padding: 17px;
+    border: 1px solid #e7eee9;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(24, 59, 42, 0.035);
+  }
+
+  .admin-student-mobile-card h3 {
+    margin: 0 0 13px;
+    color: #17643c;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .admin-student-mobile-card > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid #edf1ee;
+  }
+
+  .admin-student-mobile-card > div span {
+    flex-shrink: 0;
+    color: #718078;
+    font-size: 12px;
+  }
+
+  .admin-student-mobile-card > div strong {
+    color: #365443;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}

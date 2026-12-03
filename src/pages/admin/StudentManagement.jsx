@@ -82,33 +82,59 @@ export default function StudentManagement() {
           {search ? "No matching students found." : "No students registered yet."}
         </div>
       ) : (
-        <div className="admin-student-table-wrap">
-          <table className="admin-student-table">
-            <thead>
-              <tr>
-                <th>Student Name</th>
-                <th>City</th>
-                <th>Preferred Course</th>
-                <th>Registration Date</th>
-              </tr>
-            </thead>
+        <>
+          <div className="admin-student-table-wrap">
+            <table className="admin-student-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>City</th>
+                  <th>Preferred Course</th>
+                  <th>Registration Date</th>
+                </tr>
+              </thead>
 
-            <tbody>
-              {filteredStudents.map((student) => (
-                <tr key={student.id}>
-                  <td>{student.full_name || "Name not provided"}</td>
-                  <td>{student.city || "—"}</td>
-                  <td>{student.preferred_course || "—"}</td>
-                  <td>
+              <tbody>
+                {filteredStudents.map((student) => (
+                  <tr key={student.id}>
+                    <td>{student.full_name || "Name not provided"}</td>
+                    <td>{student.city || "—"}</td>
+                    <td>{student.preferred_course || "—"}</td>
+                    <td>
+                      {student.created_at
+                        ? new Date(student.created_at).toLocaleDateString("en-IN")
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="admin-student-mobile-list">
+            {filteredStudents.map((student) => (
+              <article className="admin-student-mobile-card" key={student.id}>
+                <h3>{student.full_name || "Name not provided"}</h3>
+                <div>
+                  <span>City</span>
+                  <strong>{student.city || "Not provided"}</strong>
+                </div>
+                <div>
+                  <span>Preferred Course</span>
+                  <strong>{student.preferred_course || "Not provided"}</strong>
+                </div>
+                <div>
+                  <span>Registered</span>
+                  <strong>
                     {student.created_at
                       ? new Date(student.created_at).toLocaleDateString("en-IN")
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      : "Date unavailable"}
+                  </strong>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
