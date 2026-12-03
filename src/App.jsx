@@ -26,6 +26,7 @@ import ProgramManagement from "./pages/admin/ProgramManagement";
 import ScholarshipManagement from "./pages/admin/ScholarshipManagement";
 import AdminLogin from "./pages/AdminLogin";
 import ImportantDatesManagement from "./pages/admin/ImportantDatesManagement";
+import StudentManagement from "./pages/admin/StudentManagement";
 
 import Home from "./pages/Home";
 import Colleges from "./pages/Colleges";
@@ -798,6 +799,18 @@ function App() {
           }
         />
 
+
+
+        <Route
+          path="/admin/students"
+          element={
+            <AdminRoute>
+              <AdminLayout>
+                <StudentManagement />
+              </AdminLayout>
+            </AdminRoute>
+          }
+        />
 
         <Route
           path="/admin/important-dates"
