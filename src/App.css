@@ -17319,3 +17319,90 @@ body {
   font-size: 30px;
   cursor: pointer;
 }
+
+/* Admin Dashboard - Recent Student Registrations */
+.admin-recent-students {
+  margin-top: 25px;
+  padding: 26px;
+  border: 1px solid #e7eee9;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(24, 59, 42, 0.035);
+}
+
+.admin-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-section-heading h2 {
+  margin: 0;
+  color: #173c2a;
+  font-size: 19px;
+}
+
+.admin-section-heading span {
+  color: #718078;
+  font-size: 12px;
+}
+
+.admin-recent-students-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-recent-student {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid #edf1ee;
+}
+
+.admin-recent-student > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-recent-student strong {
+  color: #234a34;
+  font-size: 14px;
+}
+
+.admin-recent-student span,
+.admin-recent-student time {
+  color: #718078;
+  font-size: 12px;
+}
+
+.admin-recent-student time {
+  flex-shrink: 0;
+}
+
+.admin-recent-students > p {
+  margin: 0;
+  color: #718078;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .admin-recent-students {
+    padding: 19px;
+  }
+
+  .admin-section-heading h2 {
+    font-size: 16px;
+  }
+
+  .admin-recent-student {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+}
