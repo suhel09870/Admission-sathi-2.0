@@ -34,6 +34,7 @@ export default function ImportantDates() {
               ownership
             )
           `)
+          .eq("verification_status", "verified")
           .order("date", { ascending: true });
 
         if (datesError) throw datesError;
@@ -161,7 +162,12 @@ export default function ImportantDates() {
             </p>
           )}
 
-          {dates.length === 0 ? (
+          {error ? (
+            <div className="no-results" role="alert">
+              <h3>Important dates could not be loaded</h3>
+              <p>Please refresh the page and try again.</p>
+            </div>
+          ) : dates.length === 0 ? (
             <div
               className="no-results"
               style={{

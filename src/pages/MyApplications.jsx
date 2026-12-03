@@ -305,7 +305,12 @@ export default function MyApplications() {
             </p>
           )}
 
-          {applications.length === 0 ? (
+          {error ? (
+            <div className="no-results" role="alert">
+              <h3>Applications could not be loaded</h3>
+              <p>Please refresh the page and try again.</p>
+            </div>
+          ) : applications.length === 0 ? (
             <div
               className="no-results"
               style={{

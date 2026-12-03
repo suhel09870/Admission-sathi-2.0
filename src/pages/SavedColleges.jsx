@@ -166,7 +166,12 @@ export default function SavedColleges() {
             </p>
           )}
 
-          {colleges.length === 0 ? (
+          {error ? (
+            <div className="no-results" role="alert">
+              <h3>Saved colleges could not be loaded</h3>
+              <p>Please refresh the page and try again.</p>
+            </div>
+          ) : colleges.length === 0 ? (
             <div className="no-results saved-colleges-empty">
               <div className="saved-colleges-empty-icon">
                 ♡
