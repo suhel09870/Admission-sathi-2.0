@@ -27,6 +27,7 @@ export default function ScholarshipDetail() {
           .from("scholarships")
           .select("*")
           .eq("id", scholarshipId)
+          .eq("verification_status", "verified")
           .maybeSingle();
 
       if (scholarshipError) {

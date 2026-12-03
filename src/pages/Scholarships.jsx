@@ -18,6 +18,7 @@ export default function Scholarships() {
         .select(
           "id, title, provider, description, eligibility, amount, application_deadline, application_url, source_url, verification_status"
         )
+        .eq("verification_status", "verified")
         .order("application_deadline", {
           ascending: true,
           nullsFirst: false,
