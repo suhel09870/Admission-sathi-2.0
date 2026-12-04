@@ -532,22 +532,6 @@ export default function CollegeDetail() {
                             <option>
                               Submitted
                             </option>
-
-                            <option>
-                              Under Review
-                            </option>
-
-                            <option>
-                              Shortlisted
-                            </option>
-
-                            <option>
-                              Accepted
-                            </option>
-
-                            <option>
-                              Rejected
-                            </option>
                           </select>
                         </label>
 

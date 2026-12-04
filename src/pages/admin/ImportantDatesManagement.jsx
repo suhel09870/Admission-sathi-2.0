@@ -7,7 +7,7 @@ const emptyForm = {
   date: "",
   description: "",
   source_url: "",
-  verification_status: "verified",
+  verification_status: "unverified",
 };
 
 export default function ImportantDatesManagement() {

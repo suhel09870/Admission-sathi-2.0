@@ -436,6 +436,12 @@ export default function MyApplications() {
                               Application status
 
                               <select
+                                disabled={[
+                                  "Under Review",
+                                  "Shortlisted",
+                                  "Accepted",
+                                  "Rejected",
+                                ].includes(editStatus)}
                                 value={editStatus}
                                 onChange={(e) =>
                                   setEditStatus(
@@ -450,6 +456,17 @@ export default function MyApplications() {
                                   background: "#fff",
                                 }}
                               >
+                                {[
+                                  "Under Review",
+                                  "Shortlisted",
+                                  "Accepted",
+                                  "Rejected",
+                                ].includes(editStatus) && (
+                                  <option value={editStatus}>
+                                    {editStatus} (Admin update)
+                                  </option>
+                                )}
+
                                 <option value="Planning">
                                   Planning
                                 </option>
@@ -464,22 +481,6 @@ export default function MyApplications() {
 
                                 <option value="Submitted">
                                   Submitted
-                                </option>
-
-                                <option value="Under Review">
-                                  Under Review
-                                </option>
-
-                                <option value="Shortlisted">
-                                  Shortlisted
-                                </option>
-
-                                <option value="Accepted">
-                                  Accepted
-                                </option>
-
-                                <option value="Rejected">
-                                  Rejected
                                 </option>
                               </select>
                             </label>

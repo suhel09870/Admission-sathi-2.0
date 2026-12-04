@@ -11,7 +11,7 @@ const emptyForm = {
   official_website: "",
   application_url: "",
   description: "",
-  verification_status: "verified",
+  verification_status: "unverified",
   source_url: "",
 };
 
