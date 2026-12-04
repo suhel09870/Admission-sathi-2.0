@@ -6,6 +6,8 @@ import Card from "../components/common/Card";
 import Logo from "../components/illustrations/Logo";
 
 export default function Login() {
+  const [showPassword, setShowPassword] = useState(false);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -93,12 +95,28 @@ export default function Login() {
             Password
 
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
               required
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "#087f45",
+                cursor: "pointer",
+                fontWeight: 600,
+                padding: "8px 0",
+              }}
+            >
+              {showPassword ? "Hide password" : "Show password"}
+            </button>
           </label>
 
           <Button
