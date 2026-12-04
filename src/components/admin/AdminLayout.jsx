@@ -38,6 +38,8 @@ export default function AdminLayout({ children }) {
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photoMessage, setPhotoMessage] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const sidebarOpen =
     sidebarState.open && sidebarState.path === location.pathname;
@@ -217,15 +219,24 @@ export default function AdminLayout({ children }) {
   }, [setSidebarOpen]);
 
   async function handleLogout() {
-    const { error } = await supabase.auth.signOut();
+    if (loggingOut) return;
 
-    if (error) {
+    setLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      setSidebarOpen(false);
+      navigate("/admin-login", { replace: true });
+    } catch (error) {
       console.error("Admin logout error:", error);
-      return;
+      setLogoutError(error.message || "Logout failed. Please try again.");
+    } finally {
+      setLoggingOut(false);
     }
-
-    setSidebarOpen(false);
-    navigate("/admin-login", { replace: true });
   }
 
   function closeSidebar() {
@@ -329,13 +340,21 @@ export default function AdminLayout({ children }) {
           ))}
         </nav>
 
+        {logoutError && (
+          <p className="dashboard-logout-error" role="alert">
+            {logoutError}
+          </p>
+        )}
+
         <button
           type="button"
           className="admin-logout"
           onClick={handleLogout}
+          disabled={loggingOut}
+          aria-busy={loggingOut}
           tabIndex={sidebarOpen ? 0 : -1}
         >
-          Logout
+          {loggingOut ? "Logging out..." : "Logout"}
         </button>
       </aside>
 

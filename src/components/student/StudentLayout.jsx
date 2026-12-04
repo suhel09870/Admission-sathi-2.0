@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
   NavLink,
@@ -43,41 +43,89 @@ export default function StudentLayout({ children }) {
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [notificationLoading, setNotificationLoading] = useState(true);
+  const [notificationError, setNotificationError] = useState("");
+  const [notificationActionError, setNotificationActionError] = useState("");
+  const [markingNotificationId, setMarkingNotificationId] = useState(null);
+  const notificationsRequest = useRef(0);
   const unreadCount = notifications.filter((item) => !item.is_read).length;
 
-  useEffect(() => {
-    let cancelled = false;
-    async function loadNotifications() {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user || cancelled) return;
+  const loadNotifications = useCallback(async () => {
+    const requestId = ++notificationsRequest.current;
+    setNotificationLoading(true);
+    setNotificationError("");
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+      if (!user) throw new Error("Student session not found.");
+
       const { data, error } = await supabase
         .from("notifications")
         .select("id, title, message, is_read, created_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(10);
-      if (error) {
-        console.error("Notification loading error:", error);
-        return;
+
+      if (error) throw error;
+
+      if (requestId === notificationsRequest.current) {
+        setNotifications(data || []);
       }
-      if (!cancelled) setNotifications(data || []);
+    } catch (loadError) {
+      console.error("Notification loading error:", loadError);
+      if (requestId === notificationsRequest.current) {
+        setNotificationError("Notifications load nahi ho paayi. Please try again.");
+      }
+    } finally {
+      if (requestId === notificationsRequest.current) {
+        setNotificationLoading(false);
+      }
     }
-    loadNotifications();
-    return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+
+    queueMicrotask(() => {
+      if (active) loadNotifications();
+    });
+
+    return () => {
+      active = false;
+      notificationsRequest.current += 1;
+    };
+  }, [loadNotifications]);
+
   async function markNotificationRead(id) {
-    const { error } = await supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("id", id);
-    if (error) {
-      console.error("Mark notification read error:", error);
-      return;
+    if (markingNotificationId !== null) return;
+
+    setMarkingNotificationId(id);
+    setNotificationActionError("");
+
+    try {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setNotifications((items) =>
+        items.map((item) =>
+          item.id === id ? { ...item, is_read: true } : item
+        )
+      );
+    } catch (actionError) {
+      console.error("Mark notification read error:", actionError);
+      setNotificationActionError("Notification update nahi ho paaya. Please try again.");
+    } finally {
+      setMarkingNotificationId(null);
     }
-    setNotifications((items) =>
-      items.map((item) => item.id === id ? { ...item, is_read: true } : item)
-    );
   }
 
   useEffect(() => {
@@ -101,17 +149,18 @@ export default function StudentLayout({ children }) {
     setLoggingOut(true);
     setLogoutError("");
 
-    const { error } = await supabase.auth.signOut();
+    try {
+      const { error } = await supabase.auth.signOut();
 
-    if (error) {
-      console.error("Logout error:", error);
+      if (error) throw error;
+
+      setSidebarOpen(false);
+      navigate("/", { replace: true });
+    } catch (logoutError) {
+      console.error("Logout error:", logoutError);
       setLogoutError("Logout failed. Please try again.");
       setLoggingOut(false);
-      return;
     }
-
-    setSidebarOpen(false);
-    navigate("/", { replace: true });
   }
 
   function closeSidebar() {
@@ -256,7 +305,18 @@ export default function StudentLayout({ children }) {
             tabIndex={notificationsOpen ? 0 : -1}>×</button>
         </div>
         <div className="dashboard-notification-list">
-          {notifications.length === 0 ? (
+          {notificationLoading ? (
+            <div className="dashboard-notification-empty">
+              <p>Loading notifications...</p>
+            </div>
+          ) : notificationError ? (
+            <div className="dashboard-notification-empty" role="alert">
+              <p>{notificationError}</p>
+              <button type="button" onClick={loadNotifications}>
+                Retry
+              </button>
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="dashboard-notification-empty">
               <span aria-hidden="true">♧</span>
               <strong>No notifications yet</strong>
@@ -273,11 +333,22 @@ export default function StudentLayout({ children }) {
               <div className="dashboard-notification-item-footer">
                 <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time>
                 {!item.is_read && (
-                  <button type="button" onClick={() => markNotificationRead(item.id)}>Mark as read</button>
+                  <button
+                    type="button"
+                    onClick={() => markNotificationRead(item.id)}
+                    disabled={markingNotificationId !== null}
+                  >
+                    {markingNotificationId === item.id ? "Updating..." : "Mark as read"}
+                  </button>
                 )}
               </div>
             </article>
           ))}
+          {notificationActionError && (
+            <p role="alert" className="dashboard-logout-error">
+              {notificationActionError}
+            </p>
+          )}
         </div>
       </aside>
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 export default function StudentManagement() {
@@ -11,77 +11,103 @@ export default function StudentManagement() {
   const [applications, setApplications] = useState([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationsError, setApplicationsError] = useState("");
+  const applicationsRequest = useRef(0);
+  const studentsRequest = useRef(0);
 
-  useEffect(() => {
-    let active = true;
+  async function loadStudents() {
+    const requestId = ++studentsRequest.current;
+    setLoading(true);
+    setError("");
 
-    async function loadStudents() {
-      setLoading(true);
-      setError("");
-
+    try {
       const { data, error: queryError } = await supabase
         .from("profiles")
         .select("id, full_name, city, preferred_course, created_at")
         .order("created_at", { ascending: false });
 
-      if (!active) return;
-
-      if (queryError) {
-        console.error("Student loading error:", queryError);
-        setError("Students load nahi ho paaye. Please try again.");
-      } else {
+      if (queryError) throw queryError;
+      if (requestId === studentsRequest.current) {
         setStudents(data || []);
       }
-
-      setLoading(false);
+    } catch (loadError) {
+      console.error("Student loading error:", loadError);
+      if (requestId === studentsRequest.current) {
+        setError("Students load nahi ho paaye. Please try again.");
+      }
+    } finally {
+      if (requestId === studentsRequest.current) {
+        setLoading(false);
+      }
     }
+  }
 
-    loadStudents();
+  useEffect(() => {
+    let active = true;
+
+    queueMicrotask(() => {
+      if (active) loadStudents();
+    });
 
     return () => {
       active = false;
+      studentsRequest.current += 1;
+      applicationsRequest.current += 1;
     };
   }, []);
 
   async function openStudentDetails(student) {
+    const requestId = ++applicationsRequest.current;
     setSelectedStudent(student);
     setApplications([]);
     setApplicationsError("");
     setApplicationsLoading(true);
 
-    const { data, error: queryError } = await supabase
-      .from("applications")
-      .select(`
-        id,
-        college_id,
-        program_id,
-        status,
-        notes,
-        application_date,
-        created_at,
-        colleges (
+    try {
+      const { data, error: queryError } = await supabase
+        .from("applications")
+        .select(`
           id,
-          name,
-          city,
-          state
-        ),
-        programs (
-          id,
-          program_name,
-          duration,
-          fees
-        )
-      `)
-      .eq("user_id", student.id)
-      .order("created_at", { ascending: false });
+          college_id,
+          program_id,
+          status,
+          notes,
+          application_date,
+          created_at,
+          colleges (
+            id,
+            name,
+            city,
+            state
+          ),
+          programs (
+            id,
+            program_name,
+            duration,
+            fees
+          )
+        `)
+        .eq("user_id", student.id)
+        .order("created_at", { ascending: false });
 
-    if (queryError) {
-      console.error("Student applications error:", queryError);
-      setApplicationsError("Application history load nahi ho paayi.");
-    } else {
-      setApplications(data || []);
+      if (queryError) throw queryError;
+      if (requestId === applicationsRequest.current) {
+        setApplications(data || []);
+      }
+    } catch (loadError) {
+      console.error("Student applications error:", loadError);
+      if (requestId === applicationsRequest.current) {
+        setApplicationsError("Application history load nahi ho paayi. Please try again.");
+      }
+    } finally {
+      if (requestId === applicationsRequest.current) {
+        setApplicationsLoading(false);
+      }
     }
+  }
 
+  function closeStudentDetails() {
+    applicationsRequest.current += 1;
+    setSelectedStudent(null);
     setApplicationsLoading(false);
   }
 
@@ -129,7 +155,10 @@ export default function StudentManagement() {
       {loading ? (
         <div className="admin-student-empty">Loading students...</div>
       ) : error ? (
-        <div className="admin-student-empty">{error}</div>
+        <div className="admin-student-empty" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={loadStudents}>Retry</button>
+        </div>
       ) : filteredStudents.length === 0 ? (
         <div className="admin-student-empty">
           {search ? "No matching students found." : "No students registered yet."}
@@ -202,7 +231,7 @@ export default function StudentManagement() {
       {selectedStudent && (
         <div
           className="admin-student-details-overlay"
-          onClick={() => setSelectedStudent(null)}
+          onClick={closeStudentDetails}
         >
           <section
             className="admin-student-details-panel"
@@ -221,7 +250,7 @@ export default function StudentManagement() {
               <button
                 type="button"
                 className="admin-student-close-button"
-                onClick={() => setSelectedStudent(null)}
+                onClick={closeStudentDetails}
                 aria-label="Close student details"
               >
                 ×
@@ -253,8 +282,14 @@ export default function StudentManagement() {
                 Loading application history...
               </div>
             ) : applicationsError ? (
-              <div className="admin-student-empty">
-                {applicationsError}
+              <div className="admin-student-empty" role="alert">
+                <p>{applicationsError}</p>
+                <button
+                  type="button"
+                  onClick={() => openStudentDetails(selectedStudent)}
+                >
+                  Retry
+                </button>
               </div>
             ) : applications.length === 0 ? (
               <div className="admin-student-empty">

@@ -1,32 +1,29 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState({
-    colleges: 0,
-    programs: 0,
-    scholarships: 0,
-    importantDates: 0,
-    students: 0,
-    applications: 0,
-  });
+const initialStats = {
+  colleges: 0,
+  programs: 0,
+  scholarships: 0,
+  importantDates: 0,
+  students: 0,
+  applications: 0,
+};
 
+export default function AdminDashboard() {
+  const [stats, setStats] = useState(initialStats);
   const [recentStudents, setRecentStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const statsRequest = useRef(0);
 
-  useEffect(() => {
-    let active = true;
+  const loadStats = useCallback(async () => {
+    const requestId = ++statsRequest.current;
+    setLoading(true);
+    setError("");
 
-    async function loadStats() {
-      const [
-        collegesResult,
-        programsResult,
-        scholarshipsResult,
-        datesResult,
-        studentsResult,
-        applicationsResult,
-        recentStudentsResult,
-      ] = await Promise.all([
+    try {
+      const results = await Promise.all([
         supabase.from("colleges").select("*", { count: "exact", head: true }),
         supabase.from("programs").select("*", { count: "exact", head: true }),
         supabase.from("scholarships").select("*", { count: "exact", head: true }),
@@ -40,7 +37,13 @@ export default function AdminDashboard() {
           .limit(5),
       ]);
 
-      const results = [
+      const failedResult = results.find((result) => result.error);
+
+      if (failedResult) {
+        throw failedResult.error;
+      }
+
+      const [
         collegesResult,
         programsResult,
         scholarshipsResult,
@@ -48,38 +51,44 @@ export default function AdminDashboard() {
         studentsResult,
         applicationsResult,
         recentStudentsResult,
-      ];
+      ] = results;
 
-      results.forEach((result) => {
-        if (result.error) {
-          console.error("Admin dashboard query error:", result.error);
-        }
+      if (requestId !== statsRequest.current) return;
+
+      setStats({
+        colleges: collegesResult.count ?? 0,
+        programs: programsResult.count ?? 0,
+        scholarships: scholarshipsResult.count ?? 0,
+        importantDates: datesResult.count ?? 0,
+        students: studentsResult.count ?? 0,
+        applications: applicationsResult.count ?? 0,
       });
 
-      if (active) {
-        setStats({
-          colleges: collegesResult.count || 0,
-          programs: programsResult.count || 0,
-          scholarships: scholarshipsResult.count || 0,
-          importantDates: datesResult.count || 0,
-          students: studentsResult.count || 0,
-          applications: applicationsResult.count || 0,
-        });
-
-        setRecentStudents(recentStudentsResult.data || []);
+      setRecentStudents(recentStudentsResult.data ?? []);
+    } catch (loadError) {
+      console.error("Admin dashboard loading error:", loadError);
+      if (requestId === statsRequest.current) {
+        setError("Dashboard data load nahi ho paaya. Please try again.");
+      }
+    } finally {
+      if (requestId === statsRequest.current) {
         setLoading(false);
       }
     }
+  }, []);
 
-    loadStats().catch((error) => {
-      console.error("Admin dashboard stats error:", error);
-      if (active) setLoading(false);
+  useEffect(() => {
+    let active = true;
+
+    queueMicrotask(() => {
+      if (active) loadStats();
     });
 
     return () => {
       active = false;
+      statsRequest.current += 1;
     };
-  }, []);
+  }, [loadStats]);
 
   const cards = [
     { label: "Total Colleges", value: stats.colleges },
@@ -100,16 +109,25 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="admin-stats-grid">
-        {cards.map((card) => (
-          <article className="admin-stat-card" key={card.label}>
-            <span>{card.label}</span>
-            <strong>
-              {loading ? "..." : card.value.toLocaleString("en-IN")}
-            </strong>
-          </article>
-        ))}
-      </div>
+      {error ? (
+        <div className="admin-student-empty" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={loadStats} disabled={loading}>
+            {loading ? "Retrying..." : "Retry"}
+          </button>
+        </div>
+      ) : (
+        <div className="admin-stats-grid">
+          {cards.map((card) => (
+            <article className="admin-stat-card" key={card.label}>
+              <span>{card.label}</span>
+              <strong>
+                {loading ? "..." : card.value.toLocaleString("en-IN")}
+              </strong>
+            </article>
+          ))}
+        </div>
+      )}
 
       <div className="admin-recent-students">
         <div className="admin-section-heading">
@@ -119,6 +137,8 @@ export default function AdminDashboard() {
 
         {loading ? (
           <p>Loading student registrations...</p>
+        ) : error ? (
+          <p role="alert">Student registration data is temporarily unavailable.</p>
         ) : recentStudents.length === 0 ? (
           <p>No student registrations found.</p>
         ) : (
