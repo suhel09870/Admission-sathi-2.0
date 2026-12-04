@@ -50,40 +50,48 @@ export default function AdminLayout({ children }) {
   }, [location.pathname]);
 
   const loadAdminProfile = useCallback(async () => {
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (userError || !user) return;
+      if (userError) throw userError;
+      if (!user) return;
 
-    const { data } = await supabase
-      .from("profiles")
-      .select("full_name, avatar_url, phone, city, preferred_course")
-      .eq("id", user.id)
-      .maybeSingle();
+      const { data, error: profileError } = await supabase
+        .from("profiles")
+        .select("full_name, avatar_url, phone, city, preferred_course")
+        .eq("id", user.id)
+        .maybeSingle();
 
-    let signedAvatarUrl = "";
+      if (profileError) throw profileError;
 
-    if (data?.avatar_url) {
-      const { data: signedData } = await supabase.storage
-        .from("admin-avatars")
-        .createSignedUrl(data.avatar_url, 3600);
+      let signedAvatarUrl = "";
 
-      signedAvatarUrl = signedData?.signedUrl || "";
+      if (data?.avatar_url) {
+        const { data: signedData, error: signedError } = await supabase.storage
+          .from("admin-avatars")
+          .createSignedUrl(data.avatar_url, 3600);
+
+        if (signedError) throw signedError;
+        signedAvatarUrl = signedData?.signedUrl || "";
+      }
+
+      setAdminProfile({
+        name:
+          data?.full_name?.trim() ||
+          user.user_metadata?.full_name?.trim() ||
+          "Admin",
+        email: user.email || "",
+        avatarUrl: signedAvatarUrl,
+        phone: data?.phone || "",
+        city: data?.city || "",
+        preferredCourse: data?.preferred_course || "",
+      });
+    } catch (error) {
+      console.error("Admin profile load error:", error);
     }
-
-    setAdminProfile({
-      name:
-        data?.full_name?.trim() ||
-        user.user_metadata?.full_name?.trim() ||
-        "Admin",
-      email: user.email || "",
-      avatarUrl: signedAvatarUrl,
-      phone: data?.phone || "",
-      city: data?.city || "",
-      preferredCourse: data?.preferred_course || "",
-    });
   }, []);
 
   useEffect(() => {

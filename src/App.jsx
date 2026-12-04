@@ -284,19 +284,20 @@ function ProfilePage() {
   async function handleViewDocument(filePath, download = false) {
     setDocumentError("");
 
-    const { data, error: urlError } = await supabase.storage
-      .from("student-documents")
-      .createSignedUrl(filePath, 60, {
-        download,
-      });
+    try {
+      const { data, error: urlError } = await supabase.storage
+        .from("student-documents")
+        .createSignedUrl(filePath, 60, { download });
 
-    if (urlError) {
-      setDocumentError(urlError.message || "Document could not be opened.");
-      return;
-    }
+      if (urlError) throw urlError;
+      if (!data?.signedUrl) {
+        throw new Error("A secure document link could not be created.");
+      }
 
-    if (data?.signedUrl) {
       window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      console.error("Document open error:", error);
+      setDocumentError(error.message || "Document could not be opened.");
     }
   }
 
@@ -310,19 +311,21 @@ function ProfilePage() {
     setDocumentError("");
     setDocumentMessage("");
 
-    const { error: deleteError } = await supabase.storage
-      .from("student-documents")
-      .remove([filePath]);
+    try {
+      const { error: deleteError } = await supabase.storage
+        .from("student-documents")
+        .remove([filePath]);
 
-    if (deleteError) {
-      setDocumentError(deleteError.message || "Document could not be deleted.");
-      return;
+      if (deleteError) throw deleteError;
+
+      setDocuments((current) =>
+        current.filter((document) => document.path !== filePath)
+      );
+      setDocumentMessage("Document deleted successfully.");
+    } catch (error) {
+      console.error("Document delete error:", error);
+      setDocumentError(error.message || "Document could not be deleted.");
     }
-
-    setDocuments((current) =>
-      current.filter((document) => document.path !== filePath)
-    );
-    setDocumentMessage("Document deleted successfully.");
   }
 
   async function handleSave(event) {
@@ -334,47 +337,41 @@ function ProfilePage() {
     setMessage("");
     setError("");
 
-    const { error: saveError } = await supabase
-      .from("profiles")
-      .upsert(
-        {
-          id: user.id,
-          full_name: fullName.trim(),
-          phone: phone.trim() || null,
-          city: city.trim() || null,
-          preferred_course:
-            preferredCourse.trim() || null,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "id",
-        }
-      );
+    try {
+      const { error: saveError } = await supabase
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            full_name: fullName.trim(),
+            phone: phone.trim() || null,
+            city: city.trim() || null,
+            preferred_course: preferredCourse.trim() || null,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "id" }
+        );
 
-    if (saveError) {
-      console.error("Profile save error:", saveError);
-      setError(saveError.message);
-      setSaving(false);
-      return;
-    }
+      if (saveError) throw saveError;
 
-
-    const { error: authUpdateError } =
-      await supabase.auth.updateUser({
-        data: {
-          full_name: fullName.trim(),
-        },
+      const { error: authUpdateError } = await supabase.auth.updateUser({
+        data: { full_name: fullName.trim() },
       });
 
-    if (authUpdateError) {
-      console.error(
-        "Auth metadata update error:",
-        authUpdateError
-      );
+      if (authUpdateError) {
+        console.error("Auth metadata update error:", authUpdateError);
+        setMessage(
+          "Profile saved, but the account display name could not be synced."
+        );
+      } else {
+        setMessage("Profile updated successfully.");
+      }
+    } catch (saveError) {
+      console.error("Profile save error:", saveError);
+      setError(saveError.message || "Profile could not be saved.");
+    } finally {
+      setSaving(false);
     }
-
-    setMessage("Profile updated successfully.");
-    setSaving(false);
   }
 
 
