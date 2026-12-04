@@ -111,7 +111,7 @@ export default function StudentLayout({ children }) {
     }
 
     setSidebarOpen(false);
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   }
 
   function closeSidebar() {

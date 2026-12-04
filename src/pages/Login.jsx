@@ -20,28 +20,34 @@ export default function Login() {
     setError("");
     setSuccess("");
 
-    const { data, error: loginError } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+    try {
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-    if (loginError) {
-      console.error("Login error:", loginError);
-      setError(loginError.message);
+      if (loginError) {
+        console.error("Login error:", loginError);
+        setError(loginError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (!data?.session) {
+        setError("Login completed, but no session was created.");
+        setLoading(false);
+        return;
+      }
+
+      setSuccess("Login successful.");
+      setLoggedIn(true);
+    } catch (loginError) {
+      console.error("Unexpected login error:", loginError);
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    if (!data?.session) {
-      setError("Login completed, but no session was created.");
-      setLoading(false);
-      return;
-    }
-
-    setSuccess("Login successful.");
-    setLoading(false);
-    setLoggedIn(true);
   }
 
   if (loggedIn) {

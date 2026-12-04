@@ -217,7 +217,7 @@ export default function AdminLayout({ children }) {
     }
 
     setSidebarOpen(false);
-    navigate("/login", { replace: true });
+    navigate("/admin-login", { replace: true });
   }
 
   function closeSidebar() {

@@ -7,36 +7,57 @@ export default function AdminRoute({ children }) {
 
   useEffect(() => {
     let active = true;
+    let requestId = 0;
 
     async function checkAdmin() {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      const currentRequest = ++requestId;
 
-      if (userError || !user) {
-        if (active) setStatus("unauthenticated");
-        return;
-      }
+      try {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
 
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        if (userError || !user) {
+          if (active && currentRequest === requestId) {
+            setStatus("unauthenticated");
+          }
+          return;
+        }
 
-      if (active) {
-        setStatus(!error && data?.role === "admin" ? "allowed" : "denied");
+        const { data, error } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (active && currentRequest === requestId) {
+          setStatus(!error && data?.role === "admin" ? "allowed" : "denied");
+        }
+      } catch (error) {
+        console.error("Admin access check error:", error);
+
+        if (active && currentRequest === requestId) {
+          setStatus("denied");
+        }
       }
     }
 
-    checkAdmin().catch((error) => {
-      console.error("Admin access check error:", error);
-      if (active) setStatus("denied");
+    checkAdmin();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      if (!active) return;
+
+      setStatus("checking");
+      checkAdmin();
     });
 
     return () => {
       active = false;
+      requestId += 1;
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -45,7 +66,7 @@ export default function AdminRoute({ children }) {
   }
 
   if (status === "unauthenticated") {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/admin-login" replace />;
   }
 
   if (status !== "allowed") {

@@ -144,7 +144,7 @@ const {
       return;
     }
 
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   }
 
   const email = user?.email || "Student";

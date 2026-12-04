@@ -17,23 +17,32 @@ export default function ForgotPassword() {
     setError("");
     setSuccess("");
 
-    const { error: resetError } =
-      await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}reset-password`,
-      });
+    try {
+      const resetUrl = new URL(
+        "reset-password",
+        new URL(import.meta.env.BASE_URL || "/", window.location.origin)
+      ).toString();
 
-    if (resetError) {
-      console.error("Password reset error:", resetError);
-      setError(resetError.message);
+      const { error: resetError } =
+        await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: resetUrl,
+        });
+
+      if (resetError) {
+        console.error("Password reset error:", resetError);
+        setError(resetError.message);
+        return;
+      }
+
+      setSuccess(
+        "Password reset email sent. Please check your email."
+      );
+    } catch (resetError) {
+      console.error("Unexpected password reset error:", resetError);
+      setError("Unable to send a reset link right now. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setSuccess(
-      "Password reset email sent. Please check your email."
-    );
-
-    setLoading(false);
   }
 
   return (

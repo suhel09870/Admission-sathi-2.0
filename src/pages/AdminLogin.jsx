@@ -17,29 +17,44 @@ export default function AdminLogin() {
     setLoading(true);
     setError("");
 
-    const { data, error: loginError } =
-      await supabase.auth.signInWithPassword({ email, password });
+    try {
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-    if (loginError || !data?.user) {
-      setError(loginError?.message || "Login failed.");
+      if (loginError || !data?.user) {
+        setError(loginError?.message || "Login failed.");
+        return;
+      }
+
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (roleError || roleData?.role !== "admin") {
+        const { error: signOutError } = await supabase.auth.signOut();
+
+        if (signOutError) {
+          console.error("Unauthorized account sign-out error:", signOutError);
+        }
+
+        setError(
+          "Access denied. This account does not have admin permissions."
+        );
+        return;
+      }
+
+      navigate("/admin", { replace: true });
+    } catch (loginError) {
+      console.error("Unexpected admin login error:", loginError);
+      setError("Unable to verify admin access right now. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { data: roleData, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
-
-    if (roleError || roleData?.role !== "admin") {
-      await supabase.auth.signOut();
-      setError("Access denied. This account does not have admin permissions.");
-      setLoading(false);
-      return;
-    }
-
-    navigate("/admin", { replace: true });
   }
 
   return (

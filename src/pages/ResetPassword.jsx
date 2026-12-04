@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Card from "../components/common/Card";
 import Logo from "../components/illustrations/Logo";
@@ -11,6 +11,58 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [updated, setUpdated] = useState(false);
+  const [recoveryStatus, setRecoveryStatus] = useState("checking");
+
+  useEffect(() => {
+    let active = true;
+    let recoveryEventSeen = false;
+
+    const hasRecoveryHash =
+      window.location.hash.includes("type=recovery") ||
+      new URLSearchParams(window.location.search).get("type") === "recovery";
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) {
+        recoveryEventSeen = true;
+        if (active) setRecoveryStatus("ready");
+      }
+
+      if (event === "SIGNED_OUT" && active) {
+        setRecoveryStatus("invalid");
+      }
+    });
+
+    async function checkRecoverySession() {
+      try {
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!active) return;
+
+        const isRecoverySession =
+          Boolean(session) && (hasRecoveryHash || recoveryEventSeen);
+
+        setRecoveryStatus(isRecoverySession ? "ready" : "invalid");
+      } catch (sessionError) {
+        console.error("Recovery session check error:", sessionError);
+
+        if (active) setRecoveryStatus("invalid");
+      }
+    }
+
+    checkRecoverySession();
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   async function handleReset(event) {
     event.preventDefault();
@@ -30,21 +82,35 @@ export default function ResetPassword() {
 
     setLoading(true);
 
-    const { error: updateError } =
-      await supabase.auth.updateUser({
-        password,
-      });
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
 
-    if (updateError) {
-      console.error("Password update error:", updateError);
-      setError(updateError.message);
+      if (sessionError || !session) {
+        setError("Your reset session has expired. Please request a new reset link.");
+        setRecoveryStatus("invalid");
+        return;
+      }
+
+      const { error: updateError } =
+        await supabase.auth.updateUser({ password });
+
+      if (updateError) {
+        console.error("Password update error:", updateError);
+        setError(updateError.message);
+        return;
+      }
+
+      setSuccess("Password updated successfully.");
+      setUpdated(true);
+    } catch (updateError) {
+      console.error("Unexpected password update error:", updateError);
+      setError("Unable to update your password right now. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setSuccess("Password updated successfully.");
-    setLoading(false);
-    setUpdated(true);
   }
 
   if (updated) {
@@ -73,41 +139,58 @@ export default function ResetPassword() {
           </p>
         </div>
 
-        <form className="login-form" onSubmit={handleReset}>
-          <label>
-            New password
+        {recoveryStatus === "checking" && (
+          <p className="login-note">Verifying your password reset link...</p>
+        )}
 
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Enter new password"
-              required
-            />
-          </label>
+        {recoveryStatus === "invalid" && (
+          <div>
+            <p className="login-error">
+              This password reset link is invalid or has expired. Please request a new one.
+            </p>
+            <p className="login-note">
+              <Link to="/forgot-password">Request a new reset link</Link>
+            </p>
+          </div>
+        )}
 
-          <label>
-            Confirm password
+        {recoveryStatus === "ready" && (
+          <form className="login-form" onSubmit={handleReset}>
+            <label>
+              New password
 
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(event) =>
-                setConfirmPassword(event.target.value)
-              }
-              placeholder="Confirm new password"
-              required
-            />
-          </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter new password"
+                minLength={6}
+                required
+              />
+            </label>
 
-          <button
-            type="submit"
-            className="login-submit"
-            disabled={loading}
-          >
-            {loading ? "Updating..." : "Update Password →"}
-          </button>
-        </form>
+            <label>
+              Confirm password
+
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Confirm new password"
+                minLength={6}
+                required
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? "Updating..." : "Update Password →"}
+            </button>
+          </form>
+        )}
 
         {error && (
           <p className="login-error">
