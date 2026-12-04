@@ -21,7 +21,8 @@ export default function ForgotPassword() {
       const resetUrl = new URL(
         "reset-password",
         new URL(import.meta.env.BASE_URL || "/", window.location.origin)
-      ).toString();
+      );
+      resetUrl.searchParams.set("recovery", "1");
 
       const { error: resetError } =
         await supabase.auth.resetPasswordForEmail(email.trim(), {

@@ -17,9 +17,11 @@ export default function ResetPassword() {
     let active = true;
     let recoveryEventSeen = false;
 
-    const hasRecoveryHash =
-      window.location.hash.includes("type=recovery") ||
-      new URLSearchParams(window.location.search).get("type") === "recovery";
+    const recoveryParams = new URLSearchParams(window.location.search);
+    const hasRecoveryMarker =
+      recoveryParams.get("recovery") === "1" ||
+      recoveryParams.get("type") === "recovery" ||
+      window.location.hash.includes("type=recovery");
 
     const {
       data: { subscription },
@@ -46,7 +48,7 @@ export default function ResetPassword() {
         if (!active) return;
 
         const isRecoverySession =
-          Boolean(session) && (hasRecoveryHash || recoveryEventSeen);
+          Boolean(session) && (hasRecoveryMarker || recoveryEventSeen);
 
         setRecoveryStatus(isRecoverySession ? "ready" : "invalid");
       } catch (sessionError) {
