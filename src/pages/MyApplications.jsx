@@ -115,18 +115,12 @@ export default function MyApplications() {
     setSavingId(applicationId);
     setError("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in first.");
 
-    if (!user) {
-      setError("Please log in first.");
-      setSavingId(null);
-      return;
-    }
-
-    const { data, error: updateError } =
-      await supabase
+      const { data, error: updateError } = await supabase
         .from("applications")
         .update({
           status: editStatus,
@@ -137,95 +131,55 @@ export default function MyApplications() {
         .eq("id", applicationId)
         .eq("user_id", user.id)
         .select(`
-          id,
-          college_id,
-          program_id,
-          status,
-          notes,
-          application_date,
-          created_at,
-          updated_at,
-          colleges (
-            id,
-            name,
-            city,
-            state,
-            institution_type,
-            ownership,
-            official_website
-          ),
-          programs (
-            id,
-            program_name,
-            duration,
-            fees
-          )
+          id, college_id, program_id, status, notes,
+          application_date, created_at, updated_at,
+          colleges (id, name, city, state, institution_type, ownership, official_website),
+          programs (id, program_name, duration, fees)
         `)
         .single();
 
-    if (updateError) {
-      console.error(
-        "Application update error:",
-        updateError
+      if (updateError) throw updateError;
+
+      setApplications((previous) =>
+        previous.map((application) =>
+          application.id === applicationId ? data : application
+        )
       );
-
-      setError(updateError.message);
+      cancelEditing();
+    } catch (error) {
+      console.error("Application update error:", error);
+      setError(error.message || "Application could not be updated.");
+    } finally {
       setSavingId(null);
-      return;
     }
-
-    setApplications((previous) =>
-      previous.map((application) =>
-        application.id === applicationId
-          ? data
-          : application
-      )
-    );
-
-    cancelEditing();
-    setSavingId(null);
   }
 
   async function removeApplication(applicationId) {
     setRemovingId(applicationId);
     setError("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in first.");
 
-    if (!user) {
-      setError("Please log in first.");
-      setRemovingId(null);
-      return;
-    }
-
-    const { error: removeError } =
-      await supabase
+      const { error: removeError } = await supabase
         .from("applications")
         .delete()
         .eq("id", applicationId)
         .eq("user_id", user.id);
 
-    if (removeError) {
-      console.error(
-        "Application removal error:",
-        removeError
+      if (removeError) throw removeError;
+
+      setApplications((previous) =>
+        previous.filter((application) => application.id !== applicationId)
       );
-
-      setError(removeError.message);
+    } catch (error) {
+      console.error("Application removal error:", error);
+      setError(error.message || "Application could not be removed.");
+    } finally {
       setRemovingId(null);
-      return;
     }
-
-    setApplications((previous) =>
-      previous.filter(
-        (application) =>
-          application.id !== applicationId
-      )
-    );
-
-    setRemovingId(null);
   }
 
   function getStatusClass(status) {

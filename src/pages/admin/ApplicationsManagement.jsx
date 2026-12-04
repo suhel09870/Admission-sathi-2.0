@@ -33,53 +33,47 @@ async function updateApplicationStatus(application) {
   setError("");
   setSuccessMessage("");
 
-  const { error: updateError } = await supabase
-    .from("applications")
-    .update({
-      status: newStatus,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", application.id);
+  try {
+    const { error: updateError } = await supabase
+      .from("applications")
+      .update({
+        status: newStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", application.id);
 
-  if (updateError) {
-    console.error("Status update error:", updateError);
-    setError(updateError.message);
+    if (updateError) throw updateError;
+
+    setApplications((previous) =>
+      previous.map((item) =>
+        item.id === application.id ? { ...item, status: newStatus } : item
+      )
+    );
+
+    try {
+      const collegeName = application.colleges?.name || "your selected college";
+      const { error: notificationError } = await supabase
+        .from("notifications")
+        .insert({
+          user_id: application.user_id,
+          application_id: application.id,
+          title: "Application Status Updated",
+          message: `Your application for ${collegeName} is now ${newStatus}.`,
+        });
+
+      if (notificationError) throw notificationError;
+
+      setSuccessMessage("Application status updated and student notified successfully.");
+    } catch (notificationError) {
+      console.error("Notification error:", notificationError);
+      setSuccessMessage("Application status updated, but notification could not be sent.");
+    }
+  } catch (error) {
+    console.error("Status update error:", error);
+    setError(error.message || "Application status could not be updated.");
+  } finally {
     setSavingId(null);
-    return;
   }
-
-  setApplications((previous) =>
-    previous.map((item) =>
-      item.id === application.id
-        ? { ...item, status: newStatus }
-        : item
-    )
-  );
-
-  const collegeName =
-    application.colleges?.name || "your selected college";
-
-  const { error: notificationError } = await supabase
-    .from("notifications")
-    .insert({
-      user_id: application.user_id,
-      application_id: application.id,
-      title: "Application Status Updated",
-      message: `Your application for ${collegeName} is now ${newStatus}.`,
-    });
-
-  if (notificationError) {
-    console.error("Notification error:", notificationError);
-    setSuccessMessage(
-      "Application status updated, but notification could not be sent."
-    );
-  } else {
-    setSuccessMessage(
-      "Application status updated and student notified successfully."
-    );
-  }
-
-  setSavingId(null);
 }
 
   useEffect(() => {
