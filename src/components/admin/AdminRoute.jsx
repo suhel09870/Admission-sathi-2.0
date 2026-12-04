@@ -51,7 +51,11 @@ export default function AdminRoute({ children }) {
       if (!active) return;
 
       setStatus("checking");
-      checkAdmin();
+
+      // Keep Supabase queries outside the auth state callback.
+      queueMicrotask(() => {
+        if (active) checkAdmin();
+      });
     });
 
     return () => {

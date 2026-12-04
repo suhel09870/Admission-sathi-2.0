@@ -1,175 +1,80 @@
-
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-const fallbackData = {
-  colleges: [],
-  programs: [],
-  scholarships: [],
-  important_dates: [],
-};
-
 function createUnavailableClient() {
-  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const unavailableError = new Error(
+    "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY."
+  );
 
-  const createQuery = (table) => {
-    const filters = [];
-    let operation = "select";
-    let payload;
-    let sortBy;
+  function createUnavailableQuery() {
+    let query;
 
-    const matches = (row) => filters.every((filter) => filter(row));
+    query = new Proxy({}, {
+      get(_target, property) {
+        if (property === "then") {
+          return (resolve, reject) =>
+            Promise.resolve({
+              data: null,
+              error: unavailableError,
+            }).then(resolve, reject);
+        }
 
-    const execute = (single = false) => {
-      let rows = clone(fallbackData[table] || []);
+        if (property === "single" || property === "maybeSingle") {
+          return async () => ({
+            data: null,
+            error: unavailableError,
+          });
+        }
 
-      if (operation === "select") {
-        rows = rows.filter(matches);
-      } else if (operation === "insert" || operation === "upsert") {
-        const inserted = (Array.isArray(payload) ? payload : [payload]).map(
-          (item) => ({
-            id: item.id ?? Date.now(),
-            ...item,
-          })
-        );
-        rows = inserted;
-      } else if (operation === "update") {
-        rows = rows.filter(matches).map((row) => ({ ...row, ...payload }));
-      } else if (operation === "delete") {
-        rows = rows.filter(matches);
-      }
-
-      if (sortBy) {
-        const { column, ascending, nullsFirst } = sortBy;
-
-        rows.sort((left, right) => {
-          const leftValue = left[column];
-          const rightValue = right[column];
-
-          if (leftValue == null || rightValue == null) {
-            if (leftValue == null && rightValue == null) return 0;
-            return leftValue == null === nullsFirst ? -1 : 1;
-          }
-
-          const comparison = String(leftValue).localeCompare(
-            String(rightValue),
-            undefined,
-            { numeric: true }
-          );
-
-          return ascending ? comparison : -comparison;
-        });
-      }
-
-      if (single) {
-        return Promise.resolve({
-          data: rows[0] || null,
-          error: null,
-        });
-      }
-
-      return Promise.resolve({
-        data: rows,
-        error: null,
-      });
-    };
-
-    const query = {
-      select: () => query,
-
-      insert: (value) => {
-        operation = "insert";
-        payload = value;
-        return query;
+        return () => query;
       },
-
-      update: (value) => {
-        operation = "update";
-        payload = value;
-        return query;
-      },
-
-      upsert: (value) => {
-        operation = "upsert";
-        payload = value;
-        return query;
-      },
-
-      delete: () => {
-        operation = "delete";
-        return query;
-      },
-
-      eq: (column, value) => {
-        filters.push(
-          (row) => String(row[column]) === String(value)
-        );
-        return query;
-      },
-
-      in: (column, values) => {
-        filters.push(
-          (row) =>
-            values.some(
-              (value) => String(row[column]) === String(value)
-            )
-        );
-        return query;
-      },
-
-      order: (column, options = {}) => {
-        sortBy = {
-          column,
-          ascending: options.ascending !== false,
-          nullsFirst: options.nullsFirst === true,
-        };
-        return query;
-      },
-
-      maybeSingle: () => execute(true),
-      single: () => execute(true),
-
-      then: (resolve, reject) => execute().then(resolve, reject),
-    };
+    });
 
     return query;
-  };
+  }
 
-  const authUnavailable = async () => ({
+  const unavailableAuth = async () => ({
     data: null,
-    error: new Error("Authentication requires Supabase configuration."),
+    error: unavailableError,
   });
 
   return {
-    from: createQuery,
+    from: () => createUnavailableQuery(),
 
     auth: {
       getSession: async () => ({
         data: { session: null },
-        error: null,
+        error: unavailableError,
       }),
-
       getUser: async () => ({
         data: { user: null },
-        error: null,
+        error: unavailableError,
       }),
-
       onAuthStateChange: () => ({
         data: {
           subscription: {
             unsubscribe() {},
           },
         },
-        error: null,
       }),
+      signInWithPassword: unavailableAuth,
+      signUp: unavailableAuth,
+      signOut: unavailableAuth,
+      updateUser: unavailableAuth,
+      resetPasswordForEmail: unavailableAuth,
+    },
 
-      signInWithPassword: authUnavailable,
-      signUp: authUnavailable,
-      signOut: authUnavailable,
-      updateUser: authUnavailable,
-      resetPasswordForEmail: authUnavailable,
+    storage: {
+      from: () => new Proxy({}, {
+        get() {
+          return async () => ({
+            data: null,
+            error: unavailableError,
+          });
+        },
+      }),
     },
   };
 }
@@ -181,7 +86,8 @@ if (supabaseUrl?.trim() && supabaseAnonKey?.trim()) {
   try {
     supabase = createClient(supabaseUrl, supabaseAnonKey);
     isSupabaseConfigured = true;
-  } catch {
+  } catch (error) {
+    console.error("Supabase client initialization failed:", error);
     supabase = createUnavailableClient();
   }
 } else {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
 
 export default function CollegeDetail() {
   const { id } = useParams();
@@ -223,7 +223,7 @@ export default function CollegeDetail() {
 
         <div className="college-detail-heading">
           <span className="page-eyebrow">
-            {isSupabaseConfigured ? "VERIFIED INSTITUTION" : "SAMPLE INSTITUTION"}
+            {college.verification_status === "verified" ? "VERIFIED INSTITUTION" : "VERIFICATION PENDING"}
           </span>
 
           <h1>{college.name}</h1>
@@ -248,7 +248,7 @@ export default function CollegeDetail() {
               </span>
             )}
 
-            <span>{isSupabaseConfigured ? "✓ Verified" : "Demo data"}</span>
+            <span>{college.verification_status === "verified" ? "✓ Verified" : "Verification pending"}</span>
           </div>
         </div>
 
@@ -359,7 +359,7 @@ export default function CollegeDetail() {
                   >
                     <div className="program-card-content">
                       <span className="program-label">
-                        VERIFIED PROGRAM
+                        {program.academic_data_verified_at && program.source_url ? "VERIFIED PROGRAM" : "VERIFICATION PENDING"}
                       </span>
 
                       <h3>

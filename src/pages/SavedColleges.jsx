@@ -225,7 +225,7 @@ export default function SavedColleges() {
                         </span>
 
                         <span className="verified-badge">
-                          ✓ Verified
+                          {college.verification_status === "verified" ? "✓ Verified" : "Verification pending"}
                         </span>
                       </div>
 

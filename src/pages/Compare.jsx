@@ -151,7 +151,7 @@ export default function Compare() {
           <div className="premium-compare-hero-stats">
             <div>
               <strong>{colleges.length || "—"}</strong>
-              <span>{isSupabaseConfigured ? "Verified colleges" : "Sample colleges"}</span>
+              <span>{isSupabaseConfigured ? "Live college directory" : "Sample colleges"}</span>
             </div>
 
             <div>
@@ -161,7 +161,7 @@ export default function Compare() {
 
             <div>
               <strong>✓</strong>
-              <span>{isSupabaseConfigured ? "Verified information" : "Demo information"}</span>
+              <span>{isSupabaseConfigured ? "Live database information" : "Demo information"}</span>
             </div>
           </div>
         </div>
@@ -347,7 +347,7 @@ export default function Compare() {
 
               <div className="premium-verified-pill">
                 <span>✓</span>
-                {isSupabaseConfigured ? "Verified data" : "Demo data"}
+                {isSupabaseConfigured ? "Live database" : "Demo data"}
               </div>
             </div>
 

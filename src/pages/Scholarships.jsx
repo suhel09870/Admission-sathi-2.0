@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
 import Card from "../components/common/Card";
 
 export default function Scholarships() {
@@ -99,9 +99,9 @@ export default function Scholarships() {
               <div className="simple-page-card-icon">🎓</div>
 
               <span className="page-eyebrow">
-                {isSupabaseConfigured
+                {scholarship.verification_status === "verified"
                   ? "VERIFIED SCHOLARSHIP"
-                  : "DEMO SCHOLARSHIP"}
+                  : "VERIFICATION PENDING"}
               </span>
 
               <h3>{scholarship.title}</h3>

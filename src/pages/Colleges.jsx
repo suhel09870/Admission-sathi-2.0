@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
 import Card from "../components/common/Card";
 
 export default function Colleges() {
@@ -534,7 +534,7 @@ export default function Colleges() {
                         </span>
 
                         <span className="verified-badge">
-                          {isSupabaseConfigured ? "✓ Verified" : "Demo data"}
+                          {college.verification_status === "verified" ? "✓ Verified" : "Verification pending"}
                         </span>
                       </div>
 
