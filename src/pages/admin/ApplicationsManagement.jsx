@@ -467,10 +467,10 @@ export default function ApplicationsManagement() {
                   alignItems: "center", margin: "12px 0"
                 }}>
                   <strong style={{
-                    color: application.is_locked ? "#b91c1c" : "#166534",
+                    color: (application.is_locked === true || application.is_locked === "true") ? "#b91c1c" : "#166534",
                     fontSize: "13px"
                   }}>
-                    {application.is_locked ? "Locked" : "Editable"}
+                    {(application.is_locked === true || application.is_locked === "true") ? "Locked" : "Editable"}
                   </strong>
                   {application.is_locked && application.unlock_expires_at &&
                     new Date(application.unlock_expires_at).getTime() > currentTime && (
@@ -487,7 +487,7 @@ export default function ApplicationsManagement() {
                       cursor: "pointer", fontWeight: "700"
                     }}
                   >
-                    {application.is_locked ? "Unlock Permanently" : "Lock Application"}
+                    {(application.is_locked === true || application.is_locked === "true") ? "Unlock Permanently" : "Lock Application"}
                   </button>
                 </div>
 
