@@ -1,0 +1,2 @@
+[functions.admin-application-unlock]
+verify_jwt = true

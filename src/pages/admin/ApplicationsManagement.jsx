@@ -15,6 +15,7 @@ const statuses = [
 
 export default function ApplicationsManagement() {
   const [applications, setApplications] = useState([]);
+  const [currentTime, setCurrentTime] = useState(0);
   const [profiles, setProfiles] = useState({});
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
@@ -25,6 +26,9 @@ export default function ApplicationsManagement() {
   const [statusUpdates, setStatusUpdates] = useState({});
   const [successMessage, setSuccessMessage] = useState("");
   const [retryCount, setRetryCount] = useState(0);
+  const [unlockRequests, setUnlockRequests] = useState([]);
+  const [unlockDurations, setUnlockDurations] = useState({});
+  const [unlockBusyIds, setUnlockBusyIds] = useState({});
 
   async function updateApplicationStatus(application) {
     if (savingIds[application.id]) return;
@@ -106,6 +110,97 @@ export default function ApplicationsManagement() {
     }
   }
 
+  async function toggleApplicationLock(application) {
+    const nextLocked = !application.is_locked;
+    setActionError("");
+    setSuccessMessage("");
+
+    try {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Admin session not found.");
+
+      const update = nextLocked
+        ? {
+            is_locked: true,
+            locked_at: new Date().toISOString(),
+            locked_by: user.id,
+            unlock_expires_at: null,
+          }
+        : {
+            is_locked: false,
+            locked_at: null,
+            locked_by: null,
+            unlock_expires_at: null,
+          };
+
+      const { error } = await supabase
+        .from("applications")
+        .update(update)
+        .eq("id", application.id);
+
+      if (error) throw error;
+
+      setApplications((previous) => previous.map((item) =>
+        item.id === application.id ? { ...item, ...update } : item
+      ));
+      setSuccessMessage(nextLocked
+        ? "Application locked successfully."
+        : "Application permanently unlocked successfully.");
+    } catch (error) {
+      setActionError(error.message || "Lock status could not be changed.");
+    }
+  }
+
+  async function reviewUnlockRequest(request, decision) {
+    const durationHours = Number(unlockDurations[request.id]);
+
+    if (decision === "approve" &&
+        (!Number.isFinite(durationHours) || durationHours <= 0)) {
+      setActionError("Approval se pehle valid unlock duration (hours) enter karein.");
+      return;
+    }
+
+    setUnlockBusyIds((previous) => ({ ...previous, [request.id]: true }));
+    setActionError("");
+    setSuccessMessage("");
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-application-unlock",
+        {
+          body: {
+            requestId: request.id,
+            decision,
+            ...(decision === "approve" ? { durationHours } : {}),
+          },
+        }
+      );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setSuccessMessage(
+        decision === "approve"
+          ? data.emailSent
+            ? "Unlock approved. Student ko email aur in-app notification bhej di gayi."
+            : data.notificationSent
+            ? "Unlock approved. In-app notification sent; email setup pending hai."
+            : "Unlock approved, but notification could not be sent. Email setup may also be pending."
+          : "Unlock request rejected."
+      );
+      setRetryCount((count) => count + 1);
+    } catch (error) {
+      setActionError(error.message || "Unlock request review failed.");
+    } finally {
+      setUnlockBusyIds((previous) => {
+        const next = { ...previous };
+        delete next[request.id];
+        return next;
+      });
+    }
+  }
+
   useEffect(() => {
     let active = true;
 
@@ -117,6 +212,7 @@ export default function ApplicationsManagement() {
         const [
           { data: applicationData, error: applicationError },
           { data: profileData, error: profileError },
+          { data: requestData, error: requestError },
         ] = await Promise.all([
           supabase
             .from("applications")
@@ -126,6 +222,10 @@ export default function ApplicationsManagement() {
               college_id,
               program_id,
               status,
+              is_locked,
+              locked_at,
+              locked_by,
+              unlock_expires_at,
               notes,
               application_date,
               created_at,
@@ -137,10 +237,17 @@ export default function ApplicationsManagement() {
           supabase
             .from("profiles")
             .select("id, full_name, city, preferred_course"),
+
+          supabase
+            .from("application_unlock_requests")
+            .select("id, application_id, user_id, reason, status, requested_at, approved_until, admin_note")
+            .order("requested_at", { ascending: false }),
         ]);
 
         if (applicationError) throw applicationError;
         if (profileError) throw profileError;
+        setCurrentTime(Date.now());
+        if (requestError) throw requestError;
 
         if (!active) return;
 
@@ -151,6 +258,7 @@ export default function ApplicationsManagement() {
 
         setProfiles(profileMap);
         setApplications(applicationData || []);
+        setUnlockRequests(requestData || []);
       } catch (loadError) {
         console.error("Applications loading error:", loadError);
 
@@ -353,6 +461,85 @@ export default function ApplicationsManagement() {
                     </button>
                   </div>
                 </div>
+
+                <div style={{
+                  display: "flex", flexWrap: "wrap", gap: "10px",
+                  alignItems: "center", margin: "12px 0"
+                }}>
+                  <strong style={{
+                    color: application.is_locked ? "#b91c1c" : "#166534",
+                    fontSize: "13px"
+                  }}>
+                    {application.is_locked ? "Locked" : "Editable"}
+                  </strong>
+                  {application.is_locked && application.unlock_expires_at &&
+                    new Date(application.unlock_expires_at).getTime() > currentTime && (
+                      <span style={{ fontSize: "12px", color: "#166534" }}>
+                        Temporary access until {new Date(application.unlock_expires_at).toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  <button
+                    type="button"
+                    onClick={() => toggleApplicationLock(application)}
+                    style={{
+                      border: "1px solid #d1d5db", borderRadius: "8px",
+                      padding: "8px 12px", background: "#fff",
+                      cursor: "pointer", fontWeight: "700"
+                    }}
+                  >
+                    {application.is_locked ? "Unlock Permanently" : "Lock Application"}
+                  </button>
+                </div>
+
+                {unlockRequests
+                  .filter((request) =>
+                    request.application_id === application.id &&
+                    request.status === "pending"
+                  )
+                  .map((request) => (
+                    <div key={request.id} style={{
+                      margin: "12px 0", padding: "14px",
+                      border: "1px solid #fed7aa", borderRadius: "10px",
+                      background: "#fffaf5"
+                    }}>
+                      <strong>Student unlock request</strong>
+                      <p style={{ margin: "6px 0", fontSize: "13px" }}>
+                        {request.reason || "No reason provided"}
+                      </p>
+                      <label style={{
+                        display: "grid", gap: "6px", maxWidth: "220px",
+                        fontSize: "13px", fontWeight: "700", margin: "10px 0"
+                      }}>
+                        Temporary unlock duration (hours)
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          placeholder="Enter hours"
+                          value={unlockDurations[request.id] || ""}
+                          onChange={(event) => setUnlockDurations((previous) => ({
+                            ...previous, [request.id]: event.target.value
+                          }))}
+                        />
+                      </label>
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          disabled={Boolean(unlockBusyIds[request.id])}
+                          onClick={() => reviewUnlockRequest(request, "approve")}
+                        >
+                          {unlockBusyIds[request.id] ? "Processing..." : "Approve Unlock"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={Boolean(unlockBusyIds[request.id])}
+                          onClick={() => reviewUnlockRequest(request, "reject")}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  ))}
 
                 <div className="admin-application-details">
                   <div>

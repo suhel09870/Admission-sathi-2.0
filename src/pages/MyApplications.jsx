@@ -4,6 +4,9 @@ import { supabase } from "../lib/supabase";
 
 export default function MyApplications() {
   const [applications, setApplications] = useState([]);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [unlockRequests, setUnlockRequests] = useState({});
+  const [requestingId, setRequestingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -47,6 +50,9 @@ export default function MyApplications() {
             application_date,
             created_at,
             updated_at,
+            is_locked,
+            locked_at,
+            unlock_expires_at,
             colleges (
               id,
               name,
@@ -69,7 +75,26 @@ export default function MyApplications() {
           });
 
         if (applicationError) throw applicationError;
-        if (isMounted) setApplications(data || []);
+        setCurrentTime(Date.now());
+
+        const { data: requestData, error: requestError } = await supabase
+          .from("application_unlock_requests")
+          .select("id, application_id, status, approved_until, requested_at")
+          .eq("user_id", user.id)
+          .order("requested_at", { ascending: false });
+
+        if (requestError) throw requestError;
+
+        if (isMounted) {
+          setApplications(data || []);
+          const requestMap = {};
+          (requestData || []).forEach((request) => {
+            if (!requestMap[request.application_id]) {
+              requestMap[request.application_id] = request;
+            }
+          });
+          setUnlockRequests(requestMap);
+        }
       } catch (loadError) {
         console.error("Applications loading error:", loadError);
         if (isMounted) {
@@ -133,6 +158,7 @@ export default function MyApplications() {
         .select(`
           id, college_id, program_id, status, notes,
           application_date, created_at, updated_at,
+          is_locked, locked_at, unlock_expires_at,
           colleges (id, name, city, state, institution_type, ownership, official_website),
           programs (id, program_name, duration, fees)
         `)
@@ -151,6 +177,40 @@ export default function MyApplications() {
       setError(error.message || "Application could not be updated.");
     } finally {
       setSavingId(null);
+    }
+  }
+
+  async function requestUnlock(application) {
+    setRequestingId(application.id);
+    setError("");
+
+    try {
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in first.");
+
+      const { data, error: requestError } = await supabase
+        .from("application_unlock_requests")
+        .insert({
+          application_id: application.id,
+          user_id: user.id,
+          reason: "Please allow temporary access to edit my application.",
+        })
+        .select("id, application_id, status, approved_until, requested_at")
+        .single();
+
+      if (requestError) throw requestError;
+
+      setUnlockRequests((previous) => ({
+        ...previous,
+        [application.id]: data,
+      }));
+    } catch (requestError) {
+      setError(requestError.message || "Unlock request could not be submitted.");
+    } finally {
+      setRequestingId(null);
     }
   }
 
@@ -325,6 +385,12 @@ export default function MyApplications() {
 
                   const isEditing =
                     editingId === application.id;
+                  const unlockRequest = unlockRequests[application.id];
+                  const isLocked = Boolean(
+                    application.is_locked &&
+                    (!application.unlock_expires_at ||
+                      new Date(application.unlock_expires_at).getTime() <= currentTime)
+                  );
 
                   return (
                     <article
@@ -361,15 +427,33 @@ export default function MyApplications() {
 
                         <p className="college-location">
                           📍{" "}
-                          {college?.name ||
-                            "College"}
-                          {college?.city
-                            ? ` • ${college.city}`
-                            : ""}
-                          {college?.state
-                            ? `, ${college.state}`
-                            : ""}
+                          {college?.name || "College"}
+                          {college?.city ? ` • ${college.city}` : ""}
+                          {college?.state ? `, ${college.state}` : ""}
                         </p>
+
+                        {isLocked && (
+                          <div style={{
+                            marginTop: "14px", padding: "12px",
+                            borderRadius: "9px", background: "#fff7ed",
+                            color: "#9a3412", fontSize: "13px"
+                          }}>
+                            <strong>Application locked by admin.</strong>
+                            <div>You cannot edit or remove this application until access is approved.</div>
+                            {unlockRequest?.status === "pending" ? (
+                              <p style={{ margin: "8px 0 0" }}>Unlock request pending admin approval.</p>
+                            ) : unlockRequest?.status === "rejected" ? (
+                              <p style={{ margin: "8px 0 0" }}>Your last unlock request was rejected. You may submit another request.</p>
+                            ) : null}
+                          </div>
+                        )}
+
+                        {unlockRequest?.status === "approved" &&
+                          unlockRequest.approved_until && (
+                            <p style={{ marginTop: "10px", color: "#166534", fontSize: "13px" }}>
+                              Temporary access until: {new Date(unlockRequest.approved_until).toLocaleString("en-IN")}
+                            </p>
+                          )}
 
                         {isEditing ? (
                           <div
@@ -624,6 +708,28 @@ export default function MyApplications() {
                               Cancel
                             </button>
                           </>
+                        ) : isLocked ? (
+                          <button
+                            type="button"
+                            onClick={() => requestUnlock(application)}
+                            disabled={
+                              requestingId === application.id ||
+                              unlockRequest?.status === "pending"
+                            }
+                            style={{
+                              border: "none", background: "#111827", color: "#fff",
+                              borderRadius: "10px", padding: "10px 14px",
+                              cursor: "pointer", fontWeight: "700",
+                              opacity: requestingId === application.id ||
+                                unlockRequest?.status === "pending" ? 0.6 : 1
+                            }}
+                          >
+                            {requestingId === application.id
+                              ? "Requesting..."
+                              : unlockRequest?.status === "pending"
+                                ? "Request Pending"
+                                : "Request Unlock"}
+                          </button>
                         ) : (
                           <>
                             <button
