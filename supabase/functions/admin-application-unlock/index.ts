@@ -166,40 +166,52 @@ Deno.serve(async (req) => {
     let emailError: string | null = null;
 
     if (decision === "approve") {
-      const resendKey = Deno.env.get("RESEND_API_KEY");
-      const emailFrom = Deno.env.get("EMAIL_FROM");
-      const { data: student } = await adminClient.auth.admin.getUserById(
-        unlockRequest.user_id,
-      );
+      try {
+        const resendKey = Deno.env.get("RESEND_API_KEY");
+        const emailFrom = Deno.env.get("EMAIL_FROM");
 
-      if (resendKey && emailFrom && student.user?.email) {
-        const expiry = new Date(approvedUntil!).toLocaleString("en-IN", {
-          dateStyle: "long",
-          timeStyle: "short",
-          timeZone: "Asia/Kolkata",
-        });
+        if (!resendKey || !emailFrom) {
+          emailError = "Email setup pending: Resend credentials are not configured.";
+        } else {
+          const { data: student, error: studentError } =
+            await adminClient.auth.admin.getUserById(unlockRequest.user_id);
 
-        const emailResponse = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            from: emailFrom,
-            to: [student.user.email],
-            subject: "Your Admission Saathi application is temporarily unlocked",
-            html: `<p>Your application unlock request has been approved.</p>
-              <p>You can edit or delete your application until <strong>${expiry} IST</strong>.</p>
-              <p>After this time, the application will automatically become locked again.</p>
-              <p>Admission Saathi Team</p>`,
-          }),
-        });
+          if (studentError || !student.user?.email) {
+            emailError = "Student email could not be retrieved.";
+          } else {
+            const expiry = new Date(approvedUntil!).toLocaleString("en-IN", {
+              dateStyle: "long",
+              timeStyle: "short",
+              timeZone: "Asia/Kolkata",
+            });
 
-        emailSent = emailResponse.ok;
-        if (!emailSent) emailError = await emailResponse.text();
-      } else {
-        emailError = "Resend credentials or student email are not configured yet.";
+            const emailResponse = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${resendKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: emailFrom,
+                to: [student.user.email],
+                subject: "Your Admission Saathi application is temporarily unlocked",
+                html: `<p>Your application unlock request has been approved.</p>
+                  <p>You can edit or delete your application until <strong>${expiry} IST</strong>.</p>
+                  <p>After this time, the application will automatically become locked again.</p>
+                  <p>Admission Saathi Team</p>`,
+              }),
+            });
+
+            emailSent = emailResponse.ok;
+            if (!emailSent) {
+              emailError = await emailResponse.text();
+            }
+          }
+        }
+      } catch (error) {
+        emailError = error instanceof Error
+          ? error.message
+          : "Email delivery failed unexpectedly.";
       }
     }
 
@@ -209,6 +221,7 @@ Deno.serve(async (req) => {
       approvedUntil,
       emailSent,
       emailError,
+      notificationSent,
     });
   } catch (error) {
     return respond({
