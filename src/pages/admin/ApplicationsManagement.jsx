@@ -1,10 +1,11 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 const statuses = [
   "All",
   "Planning",
+  "Preparing",
+  "Applied",
   "Submitted",
   "Under Review",
   "Shortlisted",
@@ -18,105 +19,131 @@ export default function ApplicationsManagement() {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [savingId, setSavingId] = useState(null);
-const [statusUpdates, setStatusUpdates] = useState({});
-const [successMessage, setSuccessMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [savingIds, setSavingIds] = useState({});
+  const [statusUpdates, setStatusUpdates] = useState({});
+  const [successMessage, setSuccessMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-async function updateApplicationStatus(application) {
-  const newStatus =
-    statusUpdates[application.id] ??
-    application.status ??
-    "Planning";
+  async function updateApplicationStatus(application) {
+    if (savingIds[application.id]) return;
 
-  setSavingId(application.id);
-  setError("");
-  setSuccessMessage("");
+    const newStatus =
+      statusUpdates[application.id] ??
+      application.status ??
+      "Planning";
 
-  try {
-    const { error: updateError } = await supabase
-      .from("applications")
-      .update({
-        status: newStatus,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", application.id);
+    if (newStatus === (application.status || "Planning")) return;
 
-    if (updateError) throw updateError;
-
-    setApplications((previous) =>
-      previous.map((item) =>
-        item.id === application.id ? { ...item, status: newStatus } : item
-      )
-    );
+    setSavingIds((previous) => ({
+      ...previous,
+      [application.id]: true,
+    }));
+    setActionError("");
+    setSuccessMessage("");
 
     try {
-      const collegeName = application.colleges?.name || "your selected college";
-      const { error: notificationError } = await supabase
-        .from("notifications")
-        .insert({
-          user_id: application.user_id,
-          application_id: application.id,
-          title: "Application Status Updated",
-          message: `Your application for ${collegeName} is now ${newStatus}.`,
-        });
+      const { error: updateError } = await supabase
+        .from("applications")
+        .update({
+          status: newStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", application.id);
 
-      if (notificationError) throw notificationError;
+      if (updateError) throw updateError;
 
-      setSuccessMessage("Application status updated and student notified successfully.");
-    } catch (notificationError) {
-      console.error("Notification error:", notificationError);
-      setSuccessMessage("Application status updated, but notification could not be sent.");
+      setApplications((previous) =>
+        previous.map((item) =>
+          item.id === application.id
+            ? { ...item, status: newStatus }
+            : item
+        )
+      );
+
+      setStatusUpdates((previous) => {
+        const next = { ...previous };
+        delete next[application.id];
+        return next;
+      });
+
+      try {
+        const collegeName =
+          application.colleges?.name || "your selected college";
+
+        const { error: notificationError } = await supabase
+          .from("notifications")
+          .insert({
+            user_id: application.user_id,
+            application_id: application.id,
+            title: "Application Status Updated",
+            message: `Your application for ${collegeName} is now ${newStatus}.`,
+          });
+
+        if (notificationError) throw notificationError;
+
+        setSuccessMessage(
+          "Application status updated and student notified successfully."
+        );
+      } catch (notificationError) {
+        console.error("Notification error:", notificationError);
+        setSuccessMessage(
+          "Application status updated, but notification could not be sent."
+        );
+      }
+    } catch (updateError) {
+      console.error("Status update error:", updateError);
+      setActionError(
+        updateError.message || "Application status could not be updated."
+      );
+    } finally {
+      setSavingIds((previous) => {
+        const next = { ...previous };
+        delete next[application.id];
+        return next;
+      });
     }
-  } catch (error) {
-    console.error("Status update error:", error);
-    setError(error.message || "Application status could not be updated.");
-  } finally {
-    setSavingId(null);
   }
-}
 
   useEffect(() => {
     let active = true;
 
     async function loadApplications() {
       setLoading(true);
-      setError("");
+      setLoadError("");
 
-      const [
-        { data: applicationData, error: applicationError },
-        { data: profileData, error: profileError },
-      ] = await Promise.all([
-        supabase
-          .from("applications")
-          .select(`
-            id,
-            user_id,
-            college_id,
-            program_id,
-            status,
-            notes,
-            application_date,
-            created_at,
-            colleges (name, city, state),
-            programs (program_name)
-          `)
-          .order("created_at", { ascending: false }),
+      try {
+        const [
+          { data: applicationData, error: applicationError },
+          { data: profileData, error: profileError },
+        ] = await Promise.all([
+          supabase
+            .from("applications")
+            .select(`
+              id,
+              user_id,
+              college_id,
+              program_id,
+              status,
+              notes,
+              application_date,
+              created_at,
+              colleges (name, city, state),
+              programs (program_name)
+            `)
+            .order("created_at", { ascending: false }),
 
-        supabase
-          .from("profiles")
-          .select("id, full_name, city, preferred_course"),
-      ]);
+          supabase
+            .from("profiles")
+            .select("id, full_name, city, preferred_course"),
+        ]);
 
-      if (!active) return;
+        if (applicationError) throw applicationError;
+        if (profileError) throw profileError;
 
-      if (applicationError || profileError) {
-        console.error(
-          "Applications loading error:",
-          applicationError || profileError
-        );
-        setError("Applications load nahi ho paayi. Please try again.");
-      } else {
+        if (!active) return;
+
         const profileMap = {};
         (profileData || []).forEach((profile) => {
           profileMap[profile.id] = profile;
@@ -124,9 +151,19 @@ async function updateApplicationStatus(application) {
 
         setProfiles(profileMap);
         setApplications(applicationData || []);
-      }
+      } catch (loadError) {
+        console.error("Applications loading error:", loadError);
 
-      setLoading(false);
+        if (active) {
+          setLoadError(
+            "Applications load nahi ho paayi. Please try again."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
     }
 
     loadApplications();
@@ -134,7 +171,7 @@ async function updateApplicationStatus(application) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const filteredApplications = useMemo(() => {
     const searchText = search.trim().toLowerCase();
@@ -205,16 +242,37 @@ async function updateApplicationStatus(application) {
             }`}
             onClick={() => setFilter(status)}
           >
-            <span>{status === "All" ? "Total Applications" : status}</span>
+            <span>
+              {status === "All" ? "Total Applications" : status}
+            </span>
             <strong>{statusCounts[status] || 0}</strong>
           </button>
         ))}
       </div>
+
       {successMessage && (
-         <p className="admin-application-success">
-           {successMessage}
-         </p>
-          )}
+        <p className="admin-application-success" role="status">
+          {successMessage}
+        </p>
+      )}
+      {actionError && (
+        <p className="admin-student-empty" role="alert">
+          {actionError}
+        </p>
+      )}
+
+      {loadError && !loading && (
+        <div className="admin-student-empty" role="alert">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Retry loading applications
+          </button>
+        </div>
+      )}
+
       <div className="admin-application-toolbar">
         <strong>
           {filteredApplications.length.toLocaleString("en-IN")} Applications
@@ -233,9 +291,7 @@ async function updateApplicationStatus(application) {
         <div className="admin-student-empty">
           Loading applications...
         </div>
-      ) : error ? (
-        <div className="admin-student-empty">{error}</div>
-      ) : filteredApplications.length === 0 ? (
+      ) : loadError ? null : filteredApplications.length === 0 ? (
         <div className="admin-student-empty">
           No matching applications found.
         </div>
@@ -244,6 +300,9 @@ async function updateApplicationStatus(application) {
           {filteredApplications.map((application) => {
             const student = profiles[application.user_id];
             const status = application.status || "Planning";
+            const selectedStatus =
+              statusUpdates[application.id] ?? status;
+            const isSaving = Boolean(savingIds[application.id]);
 
             return (
               <article
@@ -261,34 +320,38 @@ async function updateApplicationStatus(application) {
                   </div>
 
                   <div className="admin-application-status-control">
-  <select
-    value={statusUpdates[application.id] ?? status}
-    onChange={(event) =>
-      setStatusUpdates((previous) => ({
-        ...previous,
-        [application.id]: event.target.value,
-      }))
-    }
-    aria-label={`Update status for ${student?.full_name || "student"}`}
-  >
-    {statuses.slice(1).map((option) => (
-      <option key={option} value={option}>
-        {option}
-      </option>
-    ))}
-  </select>
+                    <select
+                      value={selectedStatus}
+                      disabled={isSaving}
+                      onChange={(event) =>
+                        setStatusUpdates((previous) => ({
+                          ...previous,
+                          [application.id]: event.target.value,
+                        }))
+                      }
+                      aria-label={`Update status for ${
+                        student?.full_name || "student"
+                      }`}
+                    >
+                      {statuses.slice(1).map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
 
-  <button
-    type="button"
-    onClick={() => updateApplicationStatus(application)}
-    disabled={
-      savingId === application.id ||
-      (statusUpdates[application.id] ?? status) === status
-    }
-  >
-    {savingId === application.id ? "Saving..." : "Save Status"}
-  </button>
-</div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateApplicationStatus(application)
+                      }
+                      disabled={
+                        isSaving || selectedStatus === status
+                      }
+                    >
+                      {isSaving ? "Saving..." : "Save Status"}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="admin-application-details">
