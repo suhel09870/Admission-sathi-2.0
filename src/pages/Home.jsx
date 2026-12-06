@@ -118,18 +118,24 @@ export default function Home() {
             .from("colleges")
             .select("id, city, state, institution_type, category", {
               count: "exact",
-            }),
+            })
+            .eq("verification_status", "verified"),
           supabase
             .from("programs")
-            .select("id, program_name", { count: "exact" }),
+            .select("id, program_name", { count: "exact" })
+            .not("academic_data_verified_at", "is", null)
+            .not("source_url", "is", null)
+            .neq("source_url", ""),
           supabase
             .from("scholarships")
-            .select("id", { count: "exact" }),
+            .select("id", { count: "exact" })
+            .eq("verification_status", "verified"),
           supabase
             .from("important_dates")
             .select("id, title, date, description, verification_status", {
               count: "exact",
             })
+            .eq("verification_status", "verified")
             .order("date", { ascending: true }),
           ]);
 

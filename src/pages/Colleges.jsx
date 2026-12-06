@@ -40,13 +40,17 @@ export default function Colleges() {
         const collegeResult = await supabase
           .from("colleges")
           .select("*")
+          .eq("verification_status", "verified")
           .order("name", { ascending: true });
 
         if (collegeResult.error) throw collegeResult.error;
 
         const programResult = await supabase
           .from("programs")
-          .select("college_id, program_name");
+          .select("college_id, program_name")
+          .not("academic_data_verified_at", "is", null)
+          .not("source_url", "is", null)
+          .neq("source_url", "");
 
         if (programResult.error) throw programResult.error;
 

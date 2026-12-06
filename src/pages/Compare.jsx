@@ -24,6 +24,7 @@ export default function Compare() {
         .select(
           "id, name, city, state, category, institution_type, ownership, affiliation, established_year, address, official_website"
         )
+        .eq("verification_status", "verified")
         .order("name", { ascending: true });
 
       if (collegeError) {
@@ -64,6 +65,9 @@ export default function Compare() {
             .from("programs")
             .select(programFields)
             .eq("college_id", Number(collegeOne))
+            .not("academic_data_verified_at", "is", null)
+            .not("source_url", "is", null)
+            .neq("source_url", "")
             .order("program_name", {
               ascending: true,
             }),
@@ -72,6 +76,9 @@ export default function Compare() {
             .from("programs")
             .select(programFields)
             .eq("college_id", Number(collegeTwo))
+            .not("academic_data_verified_at", "is", null)
+            .not("source_url", "is", null)
+            .neq("source_url", "")
             .order("program_name", {
               ascending: true,
             }),

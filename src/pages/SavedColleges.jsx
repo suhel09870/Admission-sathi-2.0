@@ -49,7 +49,8 @@ export default function SavedColleges() {
         const { data: collegeData, error: collegeError } = await supabase
           .from("colleges")
           .select("*")
-          .in("id", collegeIds);
+          .in("id", collegeIds)
+          .eq("verification_status", "verified");
 
         if (collegeError) throw collegeError;
 

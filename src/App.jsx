@@ -52,6 +52,7 @@ function ProtectedRoute({ children }) {
 
   useEffect(() => {
     let isMounted = true;
+    let authEventReceived = false;
 
     async function checkSession() {
       try {
@@ -61,12 +62,12 @@ function ProtectedRoute({ children }) {
         } = await supabase.auth.getSession();
 
         if (sessionError) throw sessionError;
-        if (isMounted) setUser(session?.user || null);
+        if (isMounted && !authEventReceived) setUser(session?.user || null);
       } catch (sessionError) {
         console.error("Session check error:", sessionError);
-        if (isMounted) setUser(null);
+        if (isMounted && !authEventReceived) setUser(null);
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted && !authEventReceived) setLoading(false);
       }
     }
 
@@ -76,6 +77,7 @@ function ProtectedRoute({ children }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (isMounted) {
+        authEventReceived = true;
         setUser(session?.user || null);
         setLoading(false);
       }
@@ -888,11 +890,13 @@ function App() {
 
   useEffect(() => {
     let isMounted = true;
+    let authEventReceived = false;
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (isMounted) {
+        authEventReceived = true;
         setSessionUser(session?.user || null);
         setAuthLoading(false);
       }
@@ -907,17 +911,17 @@ function App() {
 
         if (error) throw error;
 
-        if (isMounted) {
+        if (isMounted && !authEventReceived) {
           setSessionUser(session?.user || null);
         }
       } catch (error) {
         console.error("App session check error:", error);
 
-        if (isMounted) {
+        if (isMounted && !authEventReceived) {
           setSessionUser(null);
         }
       } finally {
-        if (isMounted) {
+        if (isMounted && !authEventReceived) {
           setAuthLoading(false);
         }
       }

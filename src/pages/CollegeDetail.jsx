@@ -46,6 +46,7 @@ export default function CollegeDetail() {
           .from("colleges")
           .select("*")
           .eq("id", collegeId)
+          .eq("verification_status", "verified")
           .maybeSingle();
 
       if (collegeError) {
@@ -72,6 +73,9 @@ export default function CollegeDetail() {
             "id, college_id, program_name, duration, fees, eligibility, admission_status, application_url, academic_data_verified_at, source_url"
           )
           .eq("college_id", collegeId)
+          .not("academic_data_verified_at", "is", null)
+          .not("source_url", "is", null)
+          .neq("source_url", "")
           .order("program_name", {
             ascending: true,
           });
