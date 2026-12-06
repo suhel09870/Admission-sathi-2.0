@@ -1,14 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 export default function Dashboard() {
-  const navigate = useNavigate();
-
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [savedCount, setSavedCount] = useState(0);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
   const [dashboardReload, setDashboardReload] = useState(0);
@@ -133,20 +130,6 @@ const {
     };
   }, [dashboardReload]);
 
-  async function handleLogout() {
-    setLoggingOut(true);
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      console.error("Logout error:", error);
-      setLoggingOut(false);
-      return;
-    }
-
-    navigate("/", { replace: true });
-  }
-
   const email = user?.email || "Student";
   const studentName =
     profile?.full_name?.trim() ||
@@ -210,27 +193,6 @@ const {
 
             <span>{studentName}</span>
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              style={{
-                marginTop: "10px",
-                padding: "9px 16px",
-                border: "1px solid #e5e7eb",
-                borderRadius: "9px",
-                background: "#ffffff",
-                color: "#111827",
-                cursor: loggingOut
-                  ? "not-allowed"
-                  : "pointer",
-                fontWeight: "600",
-                fontSize: "13px",
-                opacity: loggingOut ? 0.6 : 1,
-              }}
-            >
-              {loggingOut ? "Logging out..." : "Logout"}
-            </button>
           </div>
         </div>
 

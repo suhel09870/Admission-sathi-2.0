@@ -18488,3 +18488,159 @@ body {
   .dashboard-notification-header { padding: 22px 18px 18px; }
   .dashboard-notification-list { padding: 13px; }
 }
+
+
+/* PHASE 2: SHARED STUDENT PAGE LAYOUT CONSISTENCY */
+
+:root {
+  --admission-content-max-width: 1200px;
+  --admission-content-gutter: 24px;
+}
+
+/* Consistent desktop content alignment */
+.dashboard-container {
+  width: min(100%, var(--admission-content-max-width));
+  margin-inline: auto;
+}
+
+.simple-page:not(.scholarships-page) .simple-page-hero,
+.simple-page .simple-page-content {
+  width: min(
+    calc(100% - (var(--admission-content-gutter) * 2)),
+    var(--admission-content-max-width)
+  );
+  margin-inline: auto;
+}
+
+.colleges-page .college-content {
+  width: min(
+    calc(100% - 40px),
+    var(--admission-content-max-width)
+  );
+  margin-inline: auto;
+}
+
+.exams-page .exams-content {
+  width: min(
+    calc(100% - (var(--admission-content-gutter) * 2)),
+    var(--admission-content-max-width)
+  );
+  margin-inline: auto;
+}
+
+/* Consistent mobile page gutters without changing card layouts */
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .dashboard-container {
+    width: 100%;
+  }
+
+  .simple-page:not(.scholarships-page) .simple-page-hero,
+  .simple-page .simple-page-content,
+  .exams-page .exams-content {
+    width: calc(100% - 32px);
+  }
+
+  .colleges-page .college-content {
+    width: calc(100% - 32px);
+  }
+}\n
+
+/* PHASE 2: MOBILE CARD LAYOUT CONSISTENCY */
+
+/* Prevent cards and their content from forcing horizontal overflow */
+.dashboard-grid > *,
+.exam-grid > *,
+.simple-page-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Consistent mobile card spacing and sizing */
+@media (max-width: 640px) {
+  .dashboard-grid,
+  .exam-grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 16px;
+  }
+
+  .dashboard-grid > *,
+  .exam-grid > *,
+  .simple-page-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .dashboard-grid img,
+  .exam-grid img,
+  .simple-page-card img {
+    max-width: 100%;
+    height: auto;
+  }
+}\n
+
+/* PHASE 2: STUDENT NAVIGATION CONSISTENCY */
+
+/* Predictable sidebar scrolling and navigation sizing */
+.dashboard-sidebar {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.dashboard-nav {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-nav-link {
+  min-height: 44px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard-nav-link .dashboard-nav-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Consistent keyboard focus visibility */
+.dashboard-nav-link:focus-visible,
+.dashboard-sidebar-brand:focus-visible,
+.dashboard-menu-toggle:focus-visible,
+.dashboard-notification-toggle:focus-visible {
+  outline: 3px solid #16a34a;
+  outline-offset: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Keep active navigation state clear on touch devices */
+@media (hover: none) {
+  .dashboard-nav-link:hover {
+    transform: none;
+  }
+
+  .dashboard-nav-link.active {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-nav-link {
+    min-height: 48px;
+    padding-block: 12px;
+  }
+
+  .dashboard-sidebar {
+    overscroll-behavior-y: contain;
+  }
+}
