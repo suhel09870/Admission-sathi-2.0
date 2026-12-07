@@ -1,0 +1,815 @@
+ADMISSION SAATHI 2.0 - COMPLETE READ-ONLY AUDIT
+Date: Mon Dec  7 11:10:11 UTC 2026
+Repository: /workspaces/Admission-sathi-2.0
+
+
+========== GIT STATUS ==========
+## main...origin/main
+?? admission-saathi-audit.txt
+
+
+========== RECENT COMMITS ==========
+3323525 Add student features: scholarship filters, deadline reminders, application checklist, Hindi/English toggle, lock/unlock UI fixes
+5600d4a Add info pages, student toolkit, fixes
+9749517 Complete Phase 2 student responsive layout
+78da9ab Improve application unlock email fallback
+29232d2 Normalize application lock state in admin UI
+523829e Add temporary application unlock workflow
+c36eba7 Enforce verified data across student college views
+88615b7 Harden admin application status management
+
+
+========== TRACKED FILES ==========
+.github/workflows/deploy.yml
+.gitignore
+README.md
+eslint.config.js
+index.html
+package-lock.json
+package.json
+public/favicon.svg
+public/icons.svg
+sql/application_checklist.sql
+src/App.css
+src/App.jsx
+src/assets/hero-student.png
+src/assets/hero.png
+src/assets/react.svg
+src/assets/vite.svg
+src/components/LineIcon.jsx
+src/components/admin/AdminLayout.jsx
+src/components/admin/AdminRoute.jsx
+src/components/common/Button.jsx
+src/components/common/Card.jsx
+src/components/common/Footer.jsx
+src/components/common/Header.jsx
+src/components/common/LanguageToggle.jsx
+src/components/illustrations/BooksIllustration.jsx
+src/components/illustrations/Logo.jsx
+src/components/illustrations/StudentIllustration.jsx
+src/components/student/ApplicationChecklist.jsx
+src/components/student/StudentLayout.jsx
+src/components/student/UpcomingDeadlines.jsx
+src/i18n/LanguageProvider.jsx
+src/i18n/languageContext.js
+src/i18n/translations.js
+src/i18n/useLanguage.js
+src/index.css
+src/lib/supabase.js
+src/main.jsx
+src/pages/AdminLogin.jsx
+src/pages/CollegeDetail.jsx
+src/pages/Colleges.jsx
+src/pages/Compare.jsx
+src/pages/CourseDetail.jsx
+src/pages/Courses.jsx
+src/pages/Dashboard.jsx
+src/pages/ExamDetail.jsx
+src/pages/ExamInfo.jsx
+src/pages/Exams.jsx
+src/pages/ForgotPassword.jsx
+src/pages/Home.jsx
+src/pages/ImportantDates.jsx
+src/pages/Login.jsx
+src/pages/MyApplications.jsx
+src/pages/ResetPassword.jsx
+src/pages/SavedColleges.jsx
+src/pages/ScholarshipDetail.jsx
+src/pages/Scholarships.jsx
+src/pages/Signup.jsx
+src/pages/admin/AdminDashboard.jsx
+src/pages/admin/ApplicationsManagement.jsx
+src/pages/admin/CollegeManagement.jsx
+src/pages/admin/ImportantDatesManagement.jsx
+src/pages/admin/ProgramManagement.jsx
+src/pages/admin/ScholarshipManagement.jsx
+src/pages/admin/StudentManagement.jsx
+src/styles/theme.css
+supabase/.temp/cli-latest
+supabase/.temp/gotrue-version
+supabase/.temp/linked-project.json
+supabase/.temp/pooler-url
+supabase/.temp/postgres-version
+supabase/.temp/project-ref
+supabase/.temp/rest-version
+supabase/.temp/storage-migration
+supabase/.temp/storage-version
+supabase/config.toml
+supabase/functions/admin-application-unlock/index.ts
+vite.config.js
+
+
+========== PACKAGE JSON ==========
+{
+  "name": "admission-sathi-2-0",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "^10.10.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.6",
+    "globals": "^17.12.0",
+    "vite": "^8.3.0"
+  }
+}
+
+
+========== VITE CONFIG ==========
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+// https://vite.dev/config/
+export default defineConfig({
+  base: "/Admission-sathi-2.0/",
+  plugins: [react()],
+});
+
+========== DEPLOY WORKFLOW ==========
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Configure SPA routing
+        run: cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+========== SUPABASE CONFIG ==========
+[functions.admin-application-unlock]
+verify_jwt = true
+
+
+========== SOURCE ROUTING ==========
+src/App.jsx:13:  Routes,
+src/App.jsx:14:  Route,
+src/App.jsx:17:} from "react-router-dom";
+src/App.jsx:21:import AdminRoute from "./components/admin/AdminRoute";
+src/App.jsx:49:function ProtectedRoute({ children }) {
+src/App.jsx:949:  const routes = (
+src/App.jsx:950:      <Routes>
+src/App.jsx:952:        <Route
+src/App.jsx:957:        <Route
+src/App.jsx:962:        <Route
+src/App.jsx:967:        <Route
+src/App.jsx:972:        <Route
+src/App.jsx:977:         <Route
+src/App.jsx:982:        <Route
+src/App.jsx:987:        <Route
+src/App.jsx:992:        <Route
+src/App.jsx:997:        <Route
+src/App.jsx:1002:        <Route
+src/App.jsx:1007:        <Route
+src/App.jsx:1012:        <Route
+src/App.jsx:1017:        <Route
+src/App.jsx:1022:        <Route
+src/App.jsx:1027:        <Route
+src/App.jsx:1032:        <Route
+src/App.jsx:1035:            <AdminRoute>
+src/App.jsx:1039:            </AdminRoute>
+src/App.jsx:1043:        <Route
+src/App.jsx:1046:            <AdminRoute>
+src/App.jsx:1050:            </AdminRoute>
+src/App.jsx:1054:        <Route
+src/App.jsx:1057:            <AdminRoute>
+src/App.jsx:1061:            </AdminRoute>
+src/App.jsx:1064:        <Route
+src/App.jsx:1067:            <AdminRoute>
+src/App.jsx:1071:            </AdminRoute>
+src/App.jsx:1077:        <Route
+src/App.jsx:1080:            <AdminRoute>
+src/App.jsx:1084:            </AdminRoute>
+src/App.jsx:1087:        <Route
+src/App.jsx:1090:             <AdminRoute>
+src/App.jsx:1094:              </AdminRoute>
+src/App.jsx:1098:        <Route
+src/App.jsx:1101:            <AdminRoute>
+src/App.jsx:1105:            </AdminRoute>
+src/App.jsx:1109:        <Route
+src/App.jsx:1112:            <ProtectedRoute>
+src/App.jsx:1114:            </ProtectedRoute>
+src/App.jsx:1118:        <Route
+src/App.jsx:1121:            <ProtectedRoute>
+src/App.jsx:1123:            </ProtectedRoute>
+src/App.jsx:1127:        <Route
+src/App.jsx:1130:            <ProtectedRoute>
+src/App.jsx:1132:            </ProtectedRoute>
+src/App.jsx:1136:        <Route
+src/App.jsx:1139:            <ProtectedRoute>
+src/App.jsx:1141:            </ProtectedRoute>
+src/App.jsx:1145:        <Route
+src/App.jsx:1148:            <ProtectedRoute>
+src/App.jsx:1150:            </ProtectedRoute>
+src/App.jsx:1154:        <Route
+src/App.jsx:1159:        <Route
+src/App.jsx:1164:      </Routes>
+src/App.jsx:1189:        routes
+src/App.jsx:1191:        <StudentLayout>{routes}</StudentLayout>
+src/App.jsx:1195:          {routes}
+src/pages/ForgotPassword.jsx:2:import { Link } from "react-router-dom";
+src/pages/Dashboard.jsx:1:import { Link } from "react-router-dom";
+src/pages/ExamInfo.jsx:1:import { Link, useParams } from "react-router-dom";
+src/pages/ExamInfo.jsx:128:      "NEET PG is used as the entrance examination route for postgraduate medical admissions under the applicable national admission framework.",
+src/pages/ExamInfo.jsx:159:      "CUET UG provides a common entrance examination route for undergraduate admissions at participating universities and institutions.",
+src/pages/ExamInfo.jsx:188:      "CUET PG provides a common entrance examination route for postgraduate admissions at participating universities and institutions.",
+src/pages/Signup.jsx:2:import { Link, useNavigate } from "react-router-dom";
+src/pages/ResetPassword.jsx:2:import { Link, Navigate } from "react-router-dom";
+src/pages/SavedColleges.jsx:3:import { Link } from "react-router-dom";
+src/pages/ExamDetail.jsx:1:import { Link, useParams } from "react-router-dom";
+src/pages/ExamDetail.jsx:66:          "An entrance examination route associated with postgraduate medical admissions.",
+src/pages/Compare.jsx:2:import { Link } from "react-router-dom";
+src/pages/Home.jsx:3:import { Link, useNavigate } from "react-router-dom";
+src/pages/AdminLogin.jsx:2:import { Link, useNavigate } from "react-router-dom";
+src/pages/ImportantDates.jsx:2:import { Link } from "react-router-dom";
+src/pages/MyApplications.jsx:2:import { Link } from "react-router-dom";
+src/pages/Courses.jsx:1:import { Link } from "react-router-dom";
+src/pages/Courses.jsx:2:import { useSearchParams } from "react-router-dom";
+src/pages/CourseDetail.jsx:1:import { Link, useParams } from "react-router-dom";
+src/pages/CollegeDetail.jsx:2:import { Link, useParams } from "react-router-dom";
+src/pages/Colleges.jsx:3:import { Link, useSearchParams } from "react-router-dom";
+src/pages/Exams.jsx:1:import { useNavigate } from "react-router-dom";
+src/pages/Login.jsx:2:import { Link, Navigate } from "react-router-dom";
+src/pages/ScholarshipDetail.jsx:2:import { Link, useParams } from "react-router-dom";
+src/pages/Scholarships.jsx:2:import { Link } from "react-router-dom";
+src/main.jsx:3:import { BrowserRouter } from "react-router-dom";
+src/main.jsx:10:    <BrowserRouter basename="/Admission-sathi-2.0">
+src/main.jsx:14:    </BrowserRouter>
+src/components/admin/AdminRoute.jsx:2:import { Navigate } from "react-router-dom";
+src/components/admin/AdminRoute.jsx:5:export default function AdminRoute({ children }) {
+src/components/admin/AdminLayout.jsx:6:} from "react-router-dom";
+src/components/student/StudentLayout.jsx:7:} from "react-router-dom";
+src/components/student/UpcomingDeadlines.jsx:2:import { Link } from "react-router-dom";
+src/components/common/Button.jsx:1:import { Link } from "react-router-dom";
+src/components/common/Header.jsx:2:import { Link, useLocation } from "react-router-dom";
+src/components/common/Footer.jsx:3:import { Link } from "react-router-dom";
+
+
+========== AUTH AND ADMIN SECURITY ==========
+src/lib/supabase.js:51:      getUser: async () => ({
+src/lib/supabase.js:62:      signInWithPassword: unavailableAuth,
+src/lib/supabase.js:63:      signUp: unavailableAuth,
+src/lib/supabase.js:64:      signOut: unavailableAuth,
+src/App.jsx:21:import AdminRoute from "./components/admin/AdminRoute";
+src/App.jsx:41:import Signup from "./pages/Signup";
+src/App.jsx:160:        } = await supabase.auth.getUser();
+src/App.jsx:940:    "/signup",
+src/App.jsx:1023:          path="/signup"
+src/App.jsx:1024:          element={<Signup />}
+src/App.jsx:1035:            <AdminRoute>
+src/App.jsx:1039:            </AdminRoute>
+src/App.jsx:1046:            <AdminRoute>
+src/App.jsx:1050:            </AdminRoute>
+src/App.jsx:1057:            <AdminRoute>
+src/App.jsx:1061:            </AdminRoute>
+src/App.jsx:1067:            <AdminRoute>
+src/App.jsx:1071:            </AdminRoute>
+src/App.jsx:1080:            <AdminRoute>
+src/App.jsx:1084:            </AdminRoute>
+src/App.jsx:1090:             <AdminRoute>
+src/App.jsx:1094:              </AdminRoute>
+src/App.jsx:1101:            <AdminRoute>
+src/App.jsx:1105:            </AdminRoute>
+src/App.css:4158:  .signup-link {
+src/App.css:4263:.signup-link {
+src/App.css:4278:.signup-link {
+src/App.css:4285:.signup-link:hover {
+src/App.css:4289:.signup-link span {
+src/App.css:4352:  .signup-link {
+src/App.css:4356:  .signup-link {
+src/App.css:4462:  .mobile-signup {
+src/App.css:4469:  .mobile-signup span {
+src/App.css:5214:.home-header .signup-link {
+src/App.css:14426:.site-header-global .signup-link {
+src/App.css:14442:.site-header-global .signup-link:hover {
+src/App.css:14447:.site-header-global .mobile-menu .mobile-signup {
+src/pages/Dashboard.jsx:33:        } = await supabase.auth.getUser();
+src/pages/admin/ApplicationsManagement.jsx:119:      const { data: { user }, error: userError } = await supabase.auth.getUser();
+src/pages/Signup.jsx:7:export default function Signup() {
+src/pages/Signup.jsx:20:  async function handleSignup(event) {
+src/pages/Signup.jsx:40:      const { data, error: signupError } =
+src/pages/Signup.jsx:41:        await supabase.auth.signUp({
+src/pages/Signup.jsx:52:      if (signupError) {
+src/pages/Signup.jsx:53:        console.error("Signup error:", signupError);
+src/pages/Signup.jsx:54:        setError(signupError.message);
+src/pages/Signup.jsx:67:    } catch (signupError) {
+src/pages/Signup.jsx:68:      console.error("Unexpected signup error:", signupError);
+src/pages/Signup.jsx:97:        <form className="login-form" onSubmit={handleSignup}>
+src/pages/SavedColleges.jsx:23:        } = await supabase.auth.getUser();
+src/pages/SavedColleges.jsx:91:      } = await supabase.auth.getUser();
+src/pages/Home.jsx:42:    link: "/signup",
+src/pages/AdminLogin.jsx:22:        await supabase.auth.signInWithPassword({
+src/pages/AdminLogin.jsx:33:        .from("user_roles")
+src/pages/AdminLogin.jsx:39:        const { error: signOutError } = await supabase.auth.signOut();
+src/pages/AdminLogin.jsx:41:        if (signOutError) {
+src/pages/AdminLogin.jsx:42:          console.error("Unauthorized account sign-out error:", signOutError);
+src/pages/MyApplications.jsx:33:        } = await supabase.auth.getUser();
+src/pages/MyApplications.jsx:151:      const { data: { user }, error: userError } = await supabase.auth.getUser();
+src/pages/MyApplications.jsx:196:        await supabase.auth.getUser();
+src/pages/MyApplications.jsx:229:      const { data: { user }, error: userError } = await supabase.auth.getUser();
+src/pages/CollegeDetail.jsx:129:      } = await supabase.auth.getUser();
+src/pages/Colleges.jsx:97:        } = await supabase.auth.getUser();
+src/pages/Colleges.jsx:139:      } = await supabase.auth.getUser();
+src/pages/Login.jsx:27:        await supabase.auth.signInWithPassword({
+src/pages/Login.jsx:195:            to="/signup"
+src/i18n/translations.js:13:    "auth.signUp": "Sign Up",
+src/i18n/translations.js:54:    "auth.signUp": "साइन अप",
+src/components/admin/AdminRoute.jsx:5:export default function AdminRoute({ children }) {
+src/components/admin/AdminRoute.jsx:19:        } = await supabase.auth.getUser();
+src/components/admin/AdminRoute.jsx:29:          .from("user_roles")
+src/components/admin/AdminLayout.jsx:59:      } = await supabase.auth.getUser();
+src/components/admin/AdminLayout.jsx:143:      } = await supabase.auth.getUser();
+src/components/admin/AdminLayout.jsx:150:        .from("user_roles")
+src/components/admin/AdminLayout.jsx:228:      const { error } = await supabase.auth.signOut();
+src/components/student/ApplicationChecklist.jsx:62:      } = await supabase.auth.getUser();
+src/components/student/StudentLayout.jsx:65:      } = await supabase.auth.getUser();
+src/components/student/StudentLayout.jsx:156:      const { error } = await supabase.auth.signOut();
+src/components/student/UpcomingDeadlines.jsx:26:        } = await supabase.auth.getUser();
+src/components/common/Header.jsx:60:        <Button to="/signup" className="signup-link" variant="outline" pill>
+src/components/common/Header.jsx:61:          {t("auth.signUp")} <LineIcon name="arrow" size={15} />
+src/components/common/Header.jsx:91:        <Link to="/signup" className="mobile-signup" onClick={closeMenu}>{t("auth.signUp")}</Link>
+src/components/common/Footer.jsx:123:              {subscriptionMessage} <Link to="/signup">Create an account</Link>
+src/components/common/Footer.jsx:136:          <Link to="/signup">Sign Up</Link>
+
+
+========== APPLICATION WORKFLOW ==========
+src/App.jsx:7:import MyApplications from "./pages/MyApplications";
+src/App.jsx:30:import ApplicationsManagement from "./pages/admin/ApplicationsManagement";
+src/App.jsx:1088:          path="/admin/applications"
+src/App.jsx:1092:                 <ApplicationsManagement />
+src/App.jsx:1137:          path="/my-applications"
+src/App.jsx:1140:              <MyApplications />
+src/App.css:9094:   PHASE 12 — MY APPLICATIONS UI POLISH
+src/App.css:17661:.admin-student-applications-heading {
+src/App.css:17669:.admin-student-applications-heading h3 {
+src/App.css:17675:.admin-student-applications-heading span {
+src/App.css:17762:.admin-applications-management {
+src/App.css:18013:/* My Applications - College Card Layout Fix */
+src/App.css:18152:/* Isolated layout: My Applications */
+src/App.css:18153:.colleges-page.my-applications-page .college-content {
+src/App.css:18161:.colleges-page.my-applications-page .college-results,
+src/App.css:18162:.colleges-page.my-applications-page .college-list {
+src/App.css:18168:.colleges-page.my-applications-page:has(.results-header h2) .college-card {
+src/App.css:18175:.colleges-page.my-applications-page .college-info,
+src/App.css:18176:.colleges-page.my-applications-page .college-actions {
+src/App.css:18180:.colleges-page.my-applications-page .college-info h3,
+src/App.css:18181:.colleges-page.my-applications-page .college-location {
+src/App.css:18186:.colleges-page.my-applications-page .college-actions {
+src/App.css:18226:  .colleges-page.my-applications-page .college-card {
+src/App.css:18230:  .colleges-page.my-applications-page .college-actions {
+src/App.css:18240:  .colleges-page.my-applications-page .college-card {
+src/App.css:18246:  .colleges-page.my-applications-page .college-actions {
+src/pages/Dashboard.jsx:14:  const [applicationStats, setApplicationStats] = useState({
+src/pages/Dashboard.jsx:43:          setApplicationStats({
+src/pages/Dashboard.jsx:75:          data: applications,
+src/pages/Dashboard.jsx:76:          error: applicationsError,
+src/pages/Dashboard.jsx:78:          .from("applications")
+src/pages/Dashboard.jsx:82:        if (applicationsError) throw applicationsError;
+src/pages/Dashboard.jsx:86:          total: applications?.length || 0,
+src/pages/Dashboard.jsx:93:        (applications || []).forEach((application) => {
+src/pages/Dashboard.jsx:114:        setApplicationStats(stats);
+src/pages/Dashboard.jsx:241:                applications.
+src/pages/Dashboard.jsx:246:              to="/my-applications"
+src/pages/Dashboard.jsx:249:              View Applications →
+src/pages/Dashboard.jsx:287:                {applicationStats.total}
+src/pages/Dashboard.jsx:316:                {applicationStats.planning}
+src/pages/Dashboard.jsx:345:                {applicationStats.applied}
+src/pages/Dashboard.jsx:374:                {applicationStats.accepted}
+src/pages/Dashboard.jsx:403:                {applicationStats.rejected}
+src/pages/Dashboard.jsx:552:          {/* My Applications */}
+src/pages/Dashboard.jsx:554:            to="/my-applications"
+src/pages/Dashboard.jsx:559:            <h2>My Applications</h2>
+src/pages/Dashboard.jsx:562:              {applicationStats.total === 0
+src/pages/Dashboard.jsx:563:                ? "Track your admission applications in one place."
+src/pages/Dashboard.jsx:564:                : `${applicationStats.total} ${
+src/pages/Dashboard.jsx:565:                    applicationStats.total === 1
+src/pages/Dashboard.jsx:567:                      : "applications"
+src/pages/Dashboard.jsx:572:              {applicationStats.total === 0
+src/pages/Dashboard.jsx:574:                : "View Applications →"}
+src/pages/admin/StudentManagement.jsx:11:  const [applications, setApplications] = useState([]);
+src/pages/admin/StudentManagement.jsx:12:  const [applicationsLoading, setApplicationsLoading] = useState(false);
+src/pages/admin/StudentManagement.jsx:13:  const [applicationsError, setApplicationsError] = useState("");
+src/pages/admin/StudentManagement.jsx:14:  const applicationsRequest = useRef(0);
+src/pages/admin/StudentManagement.jsx:54:      applicationsRequest.current += 1;
+src/pages/admin/StudentManagement.jsx:59:    const requestId = ++applicationsRequest.current;
+src/pages/admin/StudentManagement.jsx:61:    setApplications([]);
+src/pages/admin/StudentManagement.jsx:62:    setApplicationsError("");
+src/pages/admin/StudentManagement.jsx:63:    setApplicationsLoading(true);
+src/pages/admin/StudentManagement.jsx:67:        .from("applications")
+src/pages/admin/StudentManagement.jsx:93:      if (requestId === applicationsRequest.current) {
+src/pages/admin/StudentManagement.jsx:94:        setApplications(data || []);
+src/pages/admin/StudentManagement.jsx:97:      console.error("Student applications error:", loadError);
+src/pages/admin/StudentManagement.jsx:98:      if (requestId === applicationsRequest.current) {
+src/pages/admin/StudentManagement.jsx:99:        setApplicationsError("Application history load nahi ho paayi. Please try again.");
+src/pages/admin/StudentManagement.jsx:102:      if (requestId === applicationsRequest.current) {
+src/pages/admin/StudentManagement.jsx:103:        setApplicationsLoading(false);
+src/pages/admin/StudentManagement.jsx:109:    applicationsRequest.current += 1;
+src/pages/admin/StudentManagement.jsx:111:    setApplicationsLoading(false);
+src/pages/admin/StudentManagement.jsx:275:            <div className="admin-student-applications-heading">
+src/pages/admin/StudentManagement.jsx:277:              <span>{applications.length} Applications</span>
+src/pages/admin/StudentManagement.jsx:280:            {applicationsLoading ? (
+src/pages/admin/StudentManagement.jsx:284:            ) : applicationsError ? (
+src/pages/admin/StudentManagement.jsx:286:                <p>{applicationsError}</p>
+src/pages/admin/StudentManagement.jsx:294:            ) : applications.length === 0 ? (
+src/pages/admin/StudentManagement.jsx:296:                This student has not added any applications yet.
+src/pages/admin/StudentManagement.jsx:300:                {applications.map((application) => (
+src/pages/admin/AdminDashboard.jsx:10:  applications: 0,
+src/pages/admin/AdminDashboard.jsx:32:        supabase.from("applications").select("*", { count: "exact", head: true }),
+src/pages/admin/AdminDashboard.jsx:52:        applicationsResult,
+src/pages/admin/AdminDashboard.jsx:64:        applications: applicationsResult.count ?? 0,
+src/pages/admin/AdminDashboard.jsx:99:    { label: "Total Applications", value: stats.applications },
+src/pages/admin/ApplicationsManagement.jsx:16:export default function ApplicationsManagement() {
+src/pages/admin/ApplicationsManagement.jsx:17:  const [applications, setApplications] = useState([]);
+src/pages/admin/ApplicationsManagement.jsx:33:  async function updateApplicationStatus(application) {
+src/pages/admin/ApplicationsManagement.jsx:52:        .from("applications")
+src/pages/admin/ApplicationsManagement.jsx:61:      setApplications((previous) =>
+src/pages/admin/ApplicationsManagement.jsx:114:    const nextLocked = !application.is_locked;
+src/pages/admin/ApplicationsManagement.jsx:125:            is_locked: true,
+src/pages/admin/ApplicationsManagement.jsx:128:            unlock_expires_at: null,
+src/pages/admin/ApplicationsManagement.jsx:131:            is_locked: false,
+src/pages/admin/ApplicationsManagement.jsx:134:            unlock_expires_at: null,
+src/pages/admin/ApplicationsManagement.jsx:138:        .from("applications")
+src/pages/admin/ApplicationsManagement.jsx:144:      setApplications((previous) => previous.map((item) =>
+src/pages/admin/ApplicationsManagement.jsx:213:    async function loadApplications() {
+src/pages/admin/ApplicationsManagement.jsx:224:            .from("applications")
+src/pages/admin/ApplicationsManagement.jsx:231:              is_locked,
+src/pages/admin/ApplicationsManagement.jsx:234:              unlock_expires_at,
+src/pages/admin/ApplicationsManagement.jsx:248:            .from("application_unlock_requests")
+src/pages/admin/ApplicationsManagement.jsx:249:            .select("id, application_id, user_id, reason, status, requested_at, approved_until, admin_note")
+src/pages/admin/ApplicationsManagement.jsx:266:        setApplications(applicationData || []);
+src/pages/admin/ApplicationsManagement.jsx:269:        console.error("Applications loading error:", loadError);
+src/pages/admin/ApplicationsManagement.jsx:273:            "Applications load nahi ho paayi. Please try again."
+src/pages/admin/ApplicationsManagement.jsx:283:    loadApplications();
+src/pages/admin/ApplicationsManagement.jsx:290:  const filteredApplications = useMemo(() => {
+src/pages/admin/ApplicationsManagement.jsx:293:    return applications.filter((application) => {
+src/pages/admin/ApplicationsManagement.jsx:318:  }, [applications, profiles, filter, search]);
+src/pages/admin/ApplicationsManagement.jsx:321:    const counts = { All: applications.length };
+src/pages/admin/ApplicationsManagement.jsx:324:      counts[status] = applications.filter(
+src/pages/admin/ApplicationsManagement.jsx:331:  }, [applications]);
+src/pages/admin/ApplicationsManagement.jsx:340:    <section className="admin-applications-management">
+src/pages/admin/ApplicationsManagement.jsx:345:          <p>View and track student college applications.</p>
+src/pages/admin/ApplicationsManagement.jsx:360:              {status === "All" ? "Total Applications" : status}
+src/pages/admin/ApplicationsManagement.jsx:385:            Retry loading applications
+src/pages/admin/ApplicationsManagement.jsx:392:          {filteredApplications.length.toLocaleString("en-IN")} Applications
+src/pages/admin/ApplicationsManagement.jsx:400:          aria-label="Search applications"
+src/pages/admin/ApplicationsManagement.jsx:406:          Loading applications...
+src/pages/admin/ApplicationsManagement.jsx:408:      ) : loadError ? null : filteredApplications.length === 0 ? (
+src/pages/admin/ApplicationsManagement.jsx:410:          No matching applications found.
+src/pages/admin/ApplicationsManagement.jsx:414:          {filteredApplications.map((application) => {
+src/pages/admin/ApplicationsManagement.jsx:460:                        updateApplicationStatus(application)
+src/pages/admin/ApplicationsManagement.jsx:476:                    color: (application.is_locked === true || application.is_locked === "true") ? "#b91c1c" : "#166534",
+src/pages/admin/ApplicationsManagement.jsx:479:                    {(application.is_locked === true || application.is_locked === "true")
+src/pages/admin/ApplicationsManagement.jsx:480:                      ? (application.unlock_expires_at &&
+src/pages/admin/ApplicationsManagement.jsx:481:                         new Date(application.unlock_expires_at).getTime() > currentTime
+src/pages/admin/ApplicationsManagement.jsx:486:                  {application.is_locked && application.unlock_expires_at &&
+src/pages/admin/ApplicationsManagement.jsx:487:                    new Date(application.unlock_expires_at).getTime() > currentTime && (
+src/pages/admin/ApplicationsManagement.jsx:489:                        Temporary access until {new Date(application.unlock_expires_at).toLocaleString("en-IN")}
+src/pages/admin/ApplicationsManagement.jsx:501:                    {(application.is_locked === true || application.is_locked === "true") ? "Unlock Permanently" : "Lock Application"}
+src/pages/ExamInfo.jsx:85:      "Applications and admission-related services are provided through the official BITS admission website.",
+src/pages/MyApplications.jsx:6:export default function MyApplications() {
+src/pages/MyApplications.jsx:7:  const [applications, setApplications] = useState([]);
+src/pages/MyApplications.jsx:25:    async function loadApplications() {
+src/pages/MyApplications.jsx:38:            setError("Please log in to view your applications.");
+src/pages/MyApplications.jsx:44:          .from("applications")
+src/pages/MyApplications.jsx:54:            is_locked,
+src/pages/MyApplications.jsx:56:            unlock_expires_at,
+src/pages/MyApplications.jsx:82:          .from("application_unlock_requests")
+src/pages/MyApplications.jsx:83:          .select("id, application_id, status, approved_until, requested_at")
+src/pages/MyApplications.jsx:90:          setApplications(data || []);
+src/pages/MyApplications.jsx:100:        console.error("Applications loading error:", loadError);
+src/pages/MyApplications.jsx:102:          setError(loadError?.message || "Applications could not be loaded.");
+src/pages/MyApplications.jsx:109:    loadApplications();
+src/pages/MyApplications.jsx:156:        .from("applications")
+src/pages/MyApplications.jsx:168:          is_locked, locked_at, unlock_expires_at,
+src/pages/MyApplications.jsx:176:      setApplications((previous) =>
+src/pages/MyApplications.jsx:202:        .from("application_unlock_requests")
+src/pages/MyApplications.jsx:208:        .select("id, application_id, status, approved_until, requested_at")
+src/pages/MyApplications.jsx:234:        .from("applications")
+src/pages/MyApplications.jsx:241:      setApplications((previous) =>
+src/pages/MyApplications.jsx:262:      <main className="colleges-page my-applications-page">
+src/pages/MyApplications.jsx:265:            MY APPLICATIONS
+src/pages/MyApplications.jsx:268:          <h1>Loading your applications...</h1>
+src/pages/MyApplications.jsx:271:            Getting your admission applications.
+src/pages/MyApplications.jsx:279:    <main className="colleges-page my-applications-page">
+src/pages/MyApplications.jsx:283:            MY APPLICATIONS
+src/pages/MyApplications.jsx:286:          <h1>Track your applications.</h1>
+src/pages/MyApplications.jsx:289:            Keep your college applications organised
+src/pages/MyApplications.jsx:301:          {applications.length}{" "}
+src/pages/MyApplications.jsx:302:          {applications.length === 1
+src/pages/MyApplications.jsx:304:            : "applications"}
+src/pages/MyApplications.jsx:331:              <h3>Applications could not be loaded</h3>
+src/pages/MyApplications.jsx:334:          ) : applications.length === 0 ? (
+src/pages/MyApplications.jsx:350:              <h3>No applications yet</h3>
+src/pages/MyApplications.jsx:353:                Add a program to My Applications from
+src/pages/MyApplications.jsx:377:                    {applications.length}{" "}
+src/pages/MyApplications.jsx:378:                    {applications.length === 1
+src/pages/MyApplications.jsx:380:                      : "Applications"}
+src/pages/MyApplications.jsx:386:                {applications.map((application) => {
+src/pages/MyApplications.jsx:397:                    application.is_locked &&
+src/pages/MyApplications.jsx:398:                    (!application.unlock_expires_at ||
+src/pages/MyApplications.jsx:399:                      new Date(application.unlock_expires_at).getTime() <= currentTime)
+src/pages/MyApplications.jsx:459:                          unlockRequest.approved_until &&
+src/pages/MyApplications.jsx:460:                          application.is_locked &&
+src/pages/MyApplications.jsx:461:                          new Date(unlockRequest.approved_until).getTime() > currentTime && (
+src/pages/MyApplications.jsx:463:                              Temporary access until: {new Date(unlockRequest.approved_until).toLocaleString("en-IN")}
+src/pages/CourseDetail.jsx:12:          "Bachelor of Computer Applications is an undergraduate program focused on computer applications, programming and information technology.",
+src/pages/CourseDetail.jsx:40:          "A postgraduate computer applications program designed to build advanced knowledge in software and computing.",
+src/pages/CourseDetail.jsx:47:          "A postgraduate science program focused on advanced computer science concepts and applications.",
+src/pages/CollegeDetail.jsx:16:  const [applicationStatus, setApplicationStatus] =
+src/pages/CollegeDetail.jsx:106:    setApplicationStatus("Planning");
+src/pages/CollegeDetail.jsx:144:        .from("applications")
+src/pages/CollegeDetail.jsx:155:          "This program is already in My Applications."
+src/pages/CollegeDetail.jsx:161:        .from("applications")
+src/pages/CollegeDetail.jsx:166:          status: applicationStatus,
+src/pages/CollegeDetail.jsx:429:                        Add to My Applications
+src/pages/CollegeDetail.jsx:489:                          Add to My Applications
+src/pages/CollegeDetail.jsx:502:                              applicationStatus
+src/pages/CollegeDetail.jsx:505:                              setApplicationStatus(
+src/i18n/translations.js:23:    "student.applications": "My Applications",
+src/i18n/translations.js:64:    "student.applications": "मेरे आवेदन",
+src/components/admin/AdminLayout.jsx:12:  { label: "Applications", path: "/admin/applications" },
+src/components/student/StudentLayout.jsx:22:  { labelKey: "student.applications", path: "/my-applications", icon: "▣" },
+src/components/student/UpcomingDeadlines.jsx:32:          supabase.from("applications").select("college_id").eq("user_id", user.id),
+src/components/common/Footer.jsx:18:  ["My Applications", "/my-applications"],
+supabase/functions/admin-application-unlock/index.ts:67:      .from("application_unlock_requests")
+supabase/functions/admin-application-unlock/index.ts:81:    let application: { id: number; is_locked: boolean; colleges?: { name?: string } | null } | null = null;
+supabase/functions/admin-application-unlock/index.ts:85:        .from("applications")
+supabase/functions/admin-application-unlock/index.ts:86:        .select("id, is_locked, colleges(name)")
+supabase/functions/admin-application-unlock/index.ts:91:      if (appError || !data || !data.is_locked) {
+supabase/functions/admin-application-unlock/index.ts:101:      .from("application_unlock_requests")
+supabase/functions/admin-application-unlock/index.ts:106:        approved_until: approvedUntil,
+supabase/functions/admin-application-unlock/index.ts:123:        .from("applications")
+supabase/functions/admin-application-unlock/index.ts:124:        .update({ unlock_expires_at: approvedUntil })
+supabase/functions/admin-application-unlock/index.ts:126:        .eq("is_locked", true)
+supabase/functions/admin-application-unlock/index.ts:132:          .from("application_unlock_requests")
+supabase/functions/admin-application-unlock/index.ts:137:            approved_until: null,
+
+
+========== CHECKLIST ==========
+src/pages/MyApplications.jsx:4:import ApplicationChecklist from "../components/student/ApplicationChecklist";
+src/pages/MyApplications.jsx:467:                        <ApplicationChecklist applicationId={application.id} />
+src/i18n/translations.js:36:    "checklist.title": "Application checklist",
+src/i18n/translations.js:37:    "checklist.loading": "Loading checklist...",
+src/i18n/translations.js:38:    "checklist.empty": "No checklist yet. Start with a ready-made list of common steps, or add your own.",
+src/i18n/translations.js:39:    "checklist.addDefault": "Add common steps",
+src/i18n/translations.js:40:    "checklist.addPlaceholder": "Add your own step",
+src/i18n/translations.js:41:    "checklist.add": "Add",
+src/i18n/translations.js:42:    "checklist.remove": "Remove",
+src/i18n/translations.js:43:    "checklist.done": "done",
+src/i18n/translations.js:77:    "checklist.title": "आवेदन चेकलिस्ट",
+src/i18n/translations.js:78:    "checklist.loading": "चेकलिस्ट लोड हो रही है...",
+src/i18n/translations.js:79:    "checklist.empty": "अभी कोई चेकलिस्ट नहीं है। आम स्टेप्स की तैयार सूची से शुरू करें, या अपने स्टेप जोड़ें।",
+src/i18n/translations.js:80:    "checklist.addDefault": "आम स्टेप्स जोड़ें",
+src/i18n/translations.js:81:    "checklist.addPlaceholder": "अपना स्टेप जोड़ें",
+src/i18n/translations.js:82:    "checklist.add": "जोड़ें",
+src/i18n/translations.js:83:    "checklist.remove": "हटाएँ",
+src/i18n/translations.js:84:    "checklist.done": "पूरे",
+src/components/student/ApplicationChecklist.jsx:6:const DEFAULT_STEPS = [
+src/components/student/ApplicationChecklist.jsx:18:export default function ApplicationChecklist({ applicationId }) {
+src/components/student/ApplicationChecklist.jsx:32:      .from("application_checklist_items")
+src/components/student/ApplicationChecklist.jsx:39:      setError(loadError.message || "Checklist could not be loaded.");
+src/components/student/ApplicationChecklist.jsx:72:        .from("application_checklist_items")
+src/components/student/ApplicationChecklist.jsx:91:      setError(insertError.message || "Checklist could not be updated.");
+src/components/student/ApplicationChecklist.jsx:111:      .from("application_checklist_items")
+src/components/student/ApplicationChecklist.jsx:116:      setError(updateError.message || "Checklist could not be updated.");
+src/components/student/ApplicationChecklist.jsx:133:      .from("application_checklist_items")
+src/components/student/ApplicationChecklist.jsx:138:      setError(deleteError.message || "Checklist could not be updated.");
+src/components/student/ApplicationChecklist.jsx:161:        ✅ {t("checklist.title")}
+src/components/student/ApplicationChecklist.jsx:163:          ? ` · ${doneCount}/${items.length} ${t("checklist.done")}`
+src/components/student/ApplicationChecklist.jsx:168:        {loading && <p style={{ margin: 0, fontSize: "13px" }}>{t("checklist.loading")}</p>}
+src/components/student/ApplicationChecklist.jsx:197:              {t("checklist.empty")}
+src/components/student/ApplicationChecklist.jsx:202:              onClick={() => insertItems(DEFAULT_STEPS)}
+src/components/student/ApplicationChecklist.jsx:213:              {t("checklist.addDefault")}
+src/components/student/ApplicationChecklist.jsx:247:                  aria-label={`${t("checklist.remove")}: ${item.label}`}
+src/components/student/ApplicationChecklist.jsx:256:                  {t("checklist.remove")}
+src/components/student/ApplicationChecklist.jsx:273:              placeholder={t("checklist.addPlaceholder")}
+src/components/student/ApplicationChecklist.jsx:274:              aria-label={t("checklist.addPlaceholder")}
+src/components/student/ApplicationChecklist.jsx:296:              {t("checklist.add")}
+sql/application_checklist.sql:1:-- Application checklist table for Admission Saathi 2.0
+sql/application_checklist.sql:3:-- The checklist is the student's personal tracker, so it stays editable even when
+sql/application_checklist.sql:6:create table if not exists public.application_checklist_items (
+sql/application_checklist.sql:16:create index if not exists application_checklist_items_app_idx
+sql/application_checklist.sql:17:  on public.application_checklist_items (application_id, sort_order);
+sql/application_checklist.sql:19:alter table public.application_checklist_items enable row level security;
+sql/application_checklist.sql:21:drop policy if exists "Students view own checklist items" on public.application_checklist_items;
+sql/application_checklist.sql:22:create policy "Students view own checklist items"
+sql/application_checklist.sql:23:  on public.application_checklist_items for select to authenticated
+sql/application_checklist.sql:26:drop policy if exists "Students add checklist items to own applications" on public.application_checklist_items;
+sql/application_checklist.sql:27:create policy "Students add checklist items to own applications"
+sql/application_checklist.sql:28:  on public.application_checklist_items for insert to authenticated
+sql/application_checklist.sql:33:      where a.id = application_checklist_items.application_id
+sql/application_checklist.sql:38:drop policy if exists "Students update own checklist items" on public.application_checklist_items;
+sql/application_checklist.sql:39:create policy "Students update own checklist items"
+sql/application_checklist.sql:40:  on public.application_checklist_items for update to authenticated
+sql/application_checklist.sql:44:drop policy if exists "Students delete own checklist items" on public.application_checklist_items;
+sql/application_checklist.sql:45:create policy "Students delete own checklist items"
+sql/application_checklist.sql:46:  on public.application_checklist_items for delete to authenticated
+sql/application_checklist.sql:49:grant select, insert, update, delete on public.application_checklist_items to authenticated;
+sql/application_checklist.sql:52:-- select policyname, cmd from pg_policies where tablename = 'application_checklist_items';
+
+
+========== DOCUMENTS AND AVATARS ==========
+src/App.jsx:214:        .from("student-documents")
+src/App.jsx:236:  async function handleDocumentUpload(event) {
+src/App.jsx:268:        .from("student-documents")
+src/App.jsx:269:        .upload(filePath, file, {
+src/App.jsx:291:        .from("student-documents")
+src/App.jsx:292:        .createSignedUrl(filePath, 60, { download });
+src/App.jsx:318:        .from("student-documents")
+src/components/admin/AdminLayout.jsx:66:        .select("full_name, avatar_url, phone, city, preferred_course")
+src/components/admin/AdminLayout.jsx:74:      if (data?.avatar_url) {
+src/components/admin/AdminLayout.jsx:76:          .from("admin-avatars")
+src/components/admin/AdminLayout.jsx:77:          .createSignedUrl(data.avatar_url, 3600);
+src/components/admin/AdminLayout.jsx:114:  async function handlePhotoUpload(event) {
+src/components/admin/AdminLayout.jsx:162:        .from("admin-avatars")
+src/components/admin/AdminLayout.jsx:163:        .upload(filePath, file, {
+src/components/admin/AdminLayout.jsx:173:        .update({ avatar_url: filePath })
+src/components/admin/AdminLayout.jsx:186:          .from("admin-avatars")
+src/components/admin/AdminLayout.jsx:187:          .createSignedUrl(filePath, 3600);
+
+
+========== NOTIFICATIONS AND EMAIL ==========
+src/pages/admin/ApplicationsManagement.jsx:80:          .from("notifications")
+src/pages/admin/ApplicationsManagement.jsx:187:            : data.notificationSent
+src/components/student/StudentLayout.jsx:47:  const [notificationsOpen, setNotificationsOpen] = useState(false);
+src/components/student/StudentLayout.jsx:48:  const [notifications, setNotifications] = useState([]);
+src/components/student/StudentLayout.jsx:53:  const notificationsRequest = useRef(0);
+src/components/student/StudentLayout.jsx:54:  const unreadCount = notifications.filter((item) => !item.is_read).length;
+src/components/student/StudentLayout.jsx:56:  const loadNotifications = useCallback(async () => {
+src/components/student/StudentLayout.jsx:57:    const requestId = ++notificationsRequest.current;
+src/components/student/StudentLayout.jsx:71:        .from("notifications")
+src/components/student/StudentLayout.jsx:79:      if (requestId === notificationsRequest.current) {
+src/components/student/StudentLayout.jsx:80:        setNotifications(data || []);
+src/components/student/StudentLayout.jsx:84:      if (requestId === notificationsRequest.current) {
+src/components/student/StudentLayout.jsx:85:        setNotificationError("Notifications load nahi ho paayi. Please try again.");
+src/components/student/StudentLayout.jsx:88:      if (requestId === notificationsRequest.current) {
+src/components/student/StudentLayout.jsx:98:      if (active) loadNotifications();
+src/components/student/StudentLayout.jsx:103:      notificationsRequest.current += 1;
+src/components/student/StudentLayout.jsx:105:  }, [loadNotifications]);
+src/components/student/StudentLayout.jsx:115:        .from("notifications")
+src/components/student/StudentLayout.jsx:121:      setNotifications((items) =>
+src/components/student/StudentLayout.jsx:138:        setNotificationsOpen(false);
+src/components/student/StudentLayout.jsx:189:        onClick={() => setNotificationsOpen((open) => !open)}
+src/components/student/StudentLayout.jsx:190:        aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+src/components/student/StudentLayout.jsx:191:        aria-expanded={notificationsOpen}
+src/components/student/StudentLayout.jsx:294:      {notificationsOpen && (
+src/components/student/StudentLayout.jsx:296:          onClick={() => setNotificationsOpen(false)} aria-label="Close notifications" />
+src/components/student/StudentLayout.jsx:300:        className={`dashboard-notification-drawer${notificationsOpen ? " is-open" : ""}`}
+src/components/student/StudentLayout.jsx:301:        aria-hidden={!notificationsOpen} aria-label="Notifications">
+src/components/student/StudentLayout.jsx:305:            <h2>Notifications</h2>
+src/components/student/StudentLayout.jsx:309:            onClick={() => setNotificationsOpen(false)} aria-label="Close notifications"
+src/components/student/StudentLayout.jsx:310:            tabIndex={notificationsOpen ? 0 : -1}>×</button>
+src/components/student/StudentLayout.jsx:315:              <p>Loading notifications...</p>
+src/components/student/StudentLayout.jsx:320:              <button type="button" onClick={loadNotifications}>
+src/components/student/StudentLayout.jsx:324:          ) : notifications.length === 0 ? (
+src/components/student/StudentLayout.jsx:327:              <strong>No notifications yet</strong>
+src/components/student/StudentLayout.jsx:330:          ) : notifications.map((item) => (
+supabase/functions/admin-application-unlock/index.ts:119:    let notificationSent = false;
+supabase/functions/admin-application-unlock/index.ts:154:        .from("notifications")
+supabase/functions/admin-application-unlock/index.ts:162:      notificationSent = !notificationError;
+supabase/functions/admin-application-unlock/index.ts:170:        const resendKey = Deno.env.get("RESEND_API_KEY");
+supabase/functions/admin-application-unlock/index.ts:173:        if (!resendKey || !emailFrom) {
+supabase/functions/admin-application-unlock/index.ts:174:          emailError = "Email setup pending: Resend credentials are not configured.";
+supabase/functions/admin-application-unlock/index.ts:188:            const emailResponse = await fetch("https://api.resend.com/emails", {
+supabase/functions/admin-application-unlock/index.ts:191:                Authorization: `Bearer ${resendKey}`,
+supabase/functions/admin-application-unlock/index.ts:224:      notificationSent,
+
+
+========== RLS AND STORAGE SQL ==========
+sql/application_checklist.sql:19:alter table public.application_checklist_items enable row level security;
+sql/application_checklist.sql:22:create policy "Students view own checklist items"
+sql/application_checklist.sql:27:create policy "Students add checklist items to own applications"
+sql/application_checklist.sql:39:create policy "Students update own checklist items"
+sql/application_checklist.sql:45:create policy "Students delete own checklist items"
+
+
+========== DATABASE MIGRATIONS ==========
+supabase/config.toml
+supabase/.temp/pooler-url
+supabase/.temp/cli-latest
+supabase/.temp/project-ref
+supabase/.temp/rest-version
+supabase/.temp/gotrue-version
+supabase/.temp/storage-migration
+supabase/.temp/storage-version
+supabase/.temp/postgres-version
+supabase/.temp/linked-project.json
+supabase/functions/admin-application-unlock/index.ts
+sql/application_checklist.sql
+
+
+========== SECRET REFERENCE SCAN ==========
+supabase/functions/admin-application-unlock/index.ts:27:    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+
+========== SPA FALLBACK ==========
+dist/index.html
+
+
+========== DIFF CHECK ==========
+
+
+========== LINT ==========
+
+> admission-sathi-2-0@0.0.0 lint
+> eslint .
+
+
+
+========== BUILD ==========
+
+> admission-sathi-2-0@0.0.0 build
+> vite build
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 113 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                            1.04 kB │ gzip:   0.53 kB
+dist/assets/hero-student-oNwni9iA.png  1,913.35 kB
+dist/assets/index-BjKIALXX.css           269.56 kB │ gzip:  42.65 kB
+dist/assets/index-DYBh8Us2.js            509.90 kB │ gzip: 133.97 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 322ms
+
+========== FINAL STATUS ==========
+## main...origin/main
+?? admission-saathi-audit.txt
