@@ -3,9 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import LineIcon from "../LineIcon";
 import Logo from "../illustrations/Logo";
 import Button from "./Button";
+import LanguageToggle from "./LanguageToggle";
+import { useLanguage } from "../../i18n/useLanguage";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useLanguage();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const isActive = (path) => path === "/"
@@ -14,12 +17,12 @@ export default function Header() {
 
   const closeMenu = () => setMenuOpen(false);
   const navItems = [
-    ["Home", "/"],
-    ["Colleges", "/colleges"],
-    ["Courses", "/courses"],
-    ["Exams", "/exams"],
-    ["Scholarships", "/scholarships"],
-    ["Compare", "/compare"],
+    ["nav.home", "/"],
+    ["nav.colleges", "/colleges"],
+    ["nav.courses", "/courses"],
+    ["nav.exams", "/exams"],
+    ["nav.scholarships", "/scholarships"],
+    ["nav.compare", "/compare"],
   ];
 
   return (
@@ -33,9 +36,9 @@ export default function Header() {
       </Link>
 
       <nav className="site-nav" aria-label="Main navigation">
-        {navItems.map(([label, path]) => (
+        {navItems.map(([labelKey, path]) => (
           <Link key={path} to={path} aria-current={isActive(path) ? "page" : undefined}>
-            {label}
+            {t(labelKey)}
           </Link>
         ))}
       </nav>
@@ -49,12 +52,13 @@ export default function Header() {
       </Link>
 
       <div className="auth-links">
-        <Link to="/admin-login" className="login-link">Admin Login</Link>
+        <LanguageToggle />
+        <Link to="/admin-login" className="login-link">{t("auth.adminLogin")}</Link>
         <Button to="/login" className="login-link" pill>
-          <LineIcon name="user" size={16} /> Login
+          <LineIcon name="user" size={16} /> {t("auth.login")}
         </Button>
         <Button to="/signup" className="signup-link" variant="outline" pill>
-          Sign Up <LineIcon name="arrow" size={15} />
+          {t("auth.signUp")} <LineIcon name="arrow" size={15} />
         </Button>
       </div>
 
@@ -70,20 +74,21 @@ export default function Header() {
       </button>
 
       <nav id="global-mobile-menu" className={`mobile-menu ${menuOpen ? "open" : ""}`} aria-label="Mobile navigation">
-        {navItems.map(([label, path]) => (
+        {navItems.map(([labelKey, path]) => (
           <Link
             key={path}
             to={path}
             onClick={closeMenu}
             aria-current={isActive(path) ? "page" : undefined}
           >
-            {label}
+            {t(labelKey)}
           </Link>
         ))}
         <div className="mobile-menu-divider"></div>
-        <Link to="/admin-login" className="mobile-login" onClick={closeMenu}>Admin Login</Link>
-        <Link to="/login" className="mobile-login" onClick={closeMenu}>Student Login</Link>
-        <Link to="/signup" className="mobile-signup" onClick={closeMenu}>Sign Up</Link>
+        <div style={{ padding: "6px 0" }}><LanguageToggle /></div>
+        <Link to="/admin-login" className="mobile-login" onClick={closeMenu}>{t("auth.adminLogin")}</Link>
+        <Link to="/login" className="mobile-login" onClick={closeMenu}>{t("auth.studentLogin")}</Link>
+        <Link to="/signup" className="mobile-signup" onClick={closeMenu}>{t("auth.signUp")}</Link>
       </nav>
     </header>
   );

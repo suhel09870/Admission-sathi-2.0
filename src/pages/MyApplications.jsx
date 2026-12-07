@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import ApplicationChecklist from "../components/student/ApplicationChecklist";
 
 export default function MyApplications() {
   const [applications, setApplications] = useState([]);
@@ -109,6 +110,12 @@ export default function MyApplications() {
     return () => {
       isMounted = false;
     };
+  }, []);
+
+  // Keep the clock ticking so a temporary unlock re-locks without a page reload.
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(Date.now()), 15000);
+    return () => clearInterval(timer);
   }, []);
 
   function startEditing(application) {
@@ -449,11 +456,15 @@ export default function MyApplications() {
                         )}
 
                         {unlockRequest?.status === "approved" &&
-                          unlockRequest.approved_until && (
+                          unlockRequest.approved_until &&
+                          application.is_locked &&
+                          new Date(unlockRequest.approved_until).getTime() > currentTime && (
                             <p style={{ marginTop: "10px", color: "#166534", fontSize: "13px" }}>
                               Temporary access until: {new Date(unlockRequest.approved_until).toLocaleString("en-IN")}
                             </p>
                           )}
+
+                        <ApplicationChecklist applicationId={application.id} />
 
                         {isEditing ? (
                           <div

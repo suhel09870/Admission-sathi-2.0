@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import UpcomingDeadlines from "../components/student/UpcomingDeadlines";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -404,6 +405,8 @@ const {
             </div>
           </div>
         </section>
+        <UpcomingDeadlines />
+
         <div className="dashboard-grid">
 
           {/* My Profile */}

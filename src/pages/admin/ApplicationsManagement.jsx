@@ -201,6 +201,12 @@ export default function ApplicationsManagement() {
     }
   }
 
+  // Keep the clock ticking so temporary-access labels expire on screen.
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -470,7 +476,12 @@ export default function ApplicationsManagement() {
                     color: (application.is_locked === true || application.is_locked === "true") ? "#b91c1c" : "#166534",
                     fontSize: "13px"
                   }}>
-                    {(application.is_locked === true || application.is_locked === "true") ? "Locked" : "Editable"}
+                    {(application.is_locked === true || application.is_locked === "true")
+                      ? (application.unlock_expires_at &&
+                         new Date(application.unlock_expires_at).getTime() > currentTime
+                          ? "Temporarily unlocked"
+                          : "Locked")
+                      : "Editable"}
                   </strong>
                   {application.is_locked && application.unlock_expires_at &&
                     new Date(application.unlock_expires_at).getTime() > currentTime && (

@@ -7,18 +7,20 @@ import {
 } from "react-router-dom";
 import Logo from "../illustrations/Logo";
 import { supabase } from "../../lib/supabase";
+import LanguageToggle from "../common/LanguageToggle";
+import { useLanguage } from "../../i18n/useLanguage";
 
 const navigation = [
-  { label: "Dashboard", path: "/dashboard", icon: "⌂" },
-  { label: "Explore Colleges", path: "/colleges", icon: "▦" },
-  { label: "Explore Courses", path: "/courses", icon: "▤" },
-  { label: "Explore Exams", path: "/exams", icon: "✎" },
-  { label: "Scholarships", path: "/scholarships", icon: "◇" },
-  { label: "Compare Colleges", path: "/compare", icon: "⇄" },
-  { label: "My Profile", path: "/profile", icon: "◎" },
-  { label: "Saved Colleges", path: "/saved-colleges", icon: "♡" },
-  { label: "My Applications", path: "/my-applications", icon: "▣" },
-  { label: "Important Dates", path: "/important-dates", icon: "◷" },
+  { labelKey: "student.dashboard", path: "/dashboard", icon: "⌂" },
+  { labelKey: "student.exploreColleges", path: "/colleges", icon: "▦" },
+  { labelKey: "student.exploreCourses", path: "/courses", icon: "▤" },
+  { labelKey: "student.exploreExams", path: "/exams", icon: "✎" },
+  { labelKey: "student.scholarships", path: "/scholarships", icon: "◇" },
+  { labelKey: "student.compareColleges", path: "/compare", icon: "⇄" },
+  { labelKey: "student.profile", path: "/profile", icon: "◎" },
+  { labelKey: "student.saved", path: "/saved-colleges", icon: "♡" },
+  { labelKey: "student.applications", path: "/my-applications", icon: "▣" },
+  { labelKey: "student.dates", path: "/important-dates", icon: "◷" },
 ];
 
 export default function StudentLayout({ children }) {
@@ -40,6 +42,7 @@ export default function StudentLayout({ children }) {
   }, [location.pathname]);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const { t } = useLanguage();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -231,7 +234,7 @@ export default function StudentLayout({ children }) {
           </span>
         </Link>
 
-        <div className="dashboard-nav-heading">WORKSPACE</div>
+        <div className="dashboard-nav-heading">{t("student.workspace")}</div>
 
         <nav className="dashboard-nav" aria-label="Student navigation">
           {navigation.map((item) => (
@@ -248,15 +251,15 @@ export default function StudentLayout({ children }) {
               <span className="dashboard-nav-icon" aria-hidden="true">
                 {item.icon}
               </span>
-              <span className="dashboard-nav-label">{item.label}</span>
+              <span className="dashboard-nav-label">{t(item.labelKey)}</span>
             </NavLink>
           ))}
         </nav>
 
         <div className="dashboard-sidebar-bottom">
           <div className="dashboard-help">
-            <span>Need help?</span>
-            <p>Your admission journey, organised in one place.</p>
+            <span>{t("student.helpTitle")}</span>
+            <p>{t("student.helpText")}</p>
           </div>
 
           {logoutError && (
@@ -265,6 +268,8 @@ export default function StudentLayout({ children }) {
             </p>
           )}
 
+          <div style={{ margin: "0 0 10px" }}><LanguageToggle /></div>
+
           <button
             type="button"
             className="dashboard-logout-button"
@@ -272,7 +277,7 @@ export default function StudentLayout({ children }) {
             disabled={loggingOut}
           >
             <span aria-hidden="true">↪</span>
-            {loggingOut ? "Logging out..." : "Log out"}
+            {loggingOut ? t("student.loggingOut") : t("student.logout")}
           </button>
 
           <Link
