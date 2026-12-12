@@ -38,8 +38,22 @@ create policy "Students add checklist items to own applications"
 drop policy if exists "Students update own checklist items" on public.application_checklist_items;
 create policy "Students update own checklist items"
   on public.application_checklist_items for update to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.applications a
+      where a.id = application_checklist_items.application_id
+        and a.user_id = auth.uid()
+    )
+  )
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.applications a
+      where a.id = application_checklist_items.application_id
+        and a.user_id = auth.uid()
+    )
+  );
 
 drop policy if exists "Students delete own checklist items" on public.application_checklist_items;
 create policy "Students delete own checklist items"
