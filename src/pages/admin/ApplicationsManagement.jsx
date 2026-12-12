@@ -28,6 +28,7 @@ export default function ApplicationsManagement() {
   const [retryCount, setRetryCount] = useState(0);
   const [unlockRequests, setUnlockRequests] = useState([]);
   const [unlockDurations, setUnlockDurations] = useState({});
+  const [unlockAdminNotes, setUnlockAdminNotes] = useState({});
   const [unlockBusyIds, setUnlockBusyIds] = useState({});
 
   async function updateApplicationStatus(application) {
@@ -173,6 +174,7 @@ export default function ApplicationsManagement() {
             requestId: request.id,
             decision,
             ...(decision === "approve" ? { durationHours } : {}),
+            adminNote: unlockAdminNotes[request.id] || "",
           },
         }
       );
@@ -180,15 +182,22 @@ export default function ApplicationsManagement() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      setSuccessMessage(
-        decision === "approve"
-          ? data.emailSent
-            ? "Unlock approved. Student ko email aur in-app notification bhej di gayi."
-            : data.notificationSent
-            ? "Unlock approved. In-app notification sent; email setup pending hai."
-            : "Unlock approved, but notification could not be sent. Email setup may also be pending."
-          : "Unlock request rejected."
-      );
+      const outcomes = [
+        decision === "approve" ? "Unlock approved." : "Unlock request rejected.",
+        data.notificationSent
+          ? "Student notification sent."
+          : `Notification failed: ${data.notificationError || "Unknown notification error."}`,
+      ];
+
+      if (decision === "approve") {
+        outcomes.push(
+          data.emailSent
+            ? "Email sent successfully."
+            : `Email not sent: ${data.emailError || "Email delivery failed."}`
+        );
+      }
+
+      setSuccessMessage(outcomes.join(" "));
       setRetryCount((count) => count + 1);
     } catch (error) {
       setActionError(error.message || "Unlock request review failed.");
@@ -517,6 +526,24 @@ export default function ApplicationsManagement() {
                       <p style={{ margin: "6px 0", fontSize: "13px" }}>
                         {request.reason || "No reason provided"}
                       </p>
+                      <label style={{
+                        display: "grid", gap: "6px", width: "100%",
+                        fontSize: "13px", fontWeight: "700", margin: "10px 0"
+                      }}>
+                        Admin note (optional; visible to student)
+                        <textarea
+                          rows="3"
+                          maxLength={1000}
+                          placeholder="Add a reason or instructions for the student..."
+                          value={unlockAdminNotes[request.id] || ""}
+                          onChange={(event) => setUnlockAdminNotes((previous) => ({
+                            ...previous, [request.id]: event.target.value
+                          }))}
+                        />
+                        <span style={{ fontSize: "11px", fontWeight: "400" }}>
+                          {(unlockAdminNotes[request.id] || "").length}/1000 characters
+                        </span>
+                      </label>
                       <label style={{
                         display: "grid", gap: "6px", maxWidth: "220px",
                         fontSize: "13px", fontWeight: "700", margin: "10px 0"

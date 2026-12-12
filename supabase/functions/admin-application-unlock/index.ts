@@ -50,6 +50,25 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { requestId, decision, durationHours, adminNote } = body;
 
+    if (adminNote !== undefined && adminNote !== null && typeof adminNote !== "string") {
+      return respond({ error: "Admin note must be text" }, 400);
+    }
+
+    const normalizedAdminNote =
+      typeof adminNote === "string" ? adminNote.trim() : "";
+
+    if (normalizedAdminNote.length > 1000) {
+      return respond({ error: "Admin note cannot exceed 1000 characters" }, 400);
+    }
+
+    const escapedAdminNote = normalizedAdminNote.replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[character] ?? character);
+
     if (!requestId || !["approve", "reject"].includes(decision)) {
       return respond({ error: "Invalid request details" }, 400);
     }
@@ -104,7 +123,7 @@ Deno.serve(async (req) => {
         reviewed_by: user.id,
         reviewed_at: new Date().toISOString(),
         approved_until: approvedUntil,
-        admin_note: adminNote || null,
+        admin_note: normalizedAdminNote || null,
       })
       .eq("id", requestId)
       .eq("status", "pending")
@@ -117,6 +136,7 @@ Deno.serve(async (req) => {
     }
 
     let notificationSent = false;
+    let notificationError: string | null = null;
 
     if (decision === "approve" && application && approvedUntil) {
       const { data: updatedApplication, error: appUpdateError } = await adminClient
@@ -150,16 +170,47 @@ Deno.serve(async (req) => {
         ? collegeRelation[0]?.name ?? "your college application"
         : collegeRelation?.name ?? "your college application";
 
-      const { error: notificationError } = await adminClient
+      const { error: approvalNotificationError } = await adminClient
         .from("notifications")
         .insert({
           user_id: unlockRequest.user_id,
           application_id: application.id,
           title: "Application Temporarily Unlocked",
-          message: `Your ${collegeName} application is unlocked until ${new Date(approvedUntil).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.`,
+          message: `Your ${collegeName} application is unlocked until ${new Date(approvedUntil).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.${normalizedAdminNote ? ` Admin note: ${normalizedAdminNote}` : ""}`,
         });
 
-      notificationSent = !notificationError;
+      notificationSent = !approvalNotificationError;
+      notificationError = approvalNotificationError?.message ?? null;
+    }
+
+    if (decision === "reject") {
+      const { data: rejectedApplication } = await adminClient
+        .from("applications")
+        .select("colleges(name)")
+        .eq("id", unlockRequest.application_id)
+        .eq("user_id", unlockRequest.user_id)
+        .maybeSingle();
+
+      const collegeRelation = rejectedApplication?.colleges;
+      const collegeName = Array.isArray(collegeRelation)
+        ? collegeRelation[0]?.name ?? "your application"
+        : collegeRelation?.name ?? "your application";
+
+      const noteText = normalizedAdminNote
+        ? ` Admin note: ${normalizedAdminNote}`
+        : "";
+
+      const { error: rejectionNotificationError } = await adminClient
+        .from("notifications")
+        .insert({
+          user_id: unlockRequest.user_id,
+          application_id: unlockRequest.application_id,
+          title: "Application Unlock Request Rejected",
+          message: `Your request to unlock ${collegeName} was rejected.${noteText}`,
+        });
+
+      notificationSent = !rejectionNotificationError;
+      notificationError = rejectionNotificationError?.message ?? null;
     }
 
     let emailSent = false;
@@ -198,13 +249,24 @@ Deno.serve(async (req) => {
                 html: `<p>Your application unlock request has been approved.</p>
                   <p>You can edit or delete your application until <strong>${expiry} IST</strong>.</p>
                   <p>After this time, the application will automatically become locked again.</p>
+                  ${escapedAdminNote ? `<p><strong>Admin note:</strong> ${escapedAdminNote}</p>` : ""}
                   <p>Admission Saathi Team</p>`,
               }),
             });
 
             emailSent = emailResponse.ok;
             if (!emailSent) {
-              emailError = await emailResponse.text();
+              const responseText = await emailResponse.text();
+
+              try {
+                const responseData = JSON.parse(responseText);
+                emailError = String(
+                  responseData.message || responseData.error || responseText
+                ).slice(0, 400);
+              } catch {
+                emailError = responseText.slice(0, 400) ||
+                  `Email provider returned HTTP ${emailResponse.status}.`;
+              }
             }
           }
         }
@@ -222,6 +284,7 @@ Deno.serve(async (req) => {
       emailSent,
       emailError,
       notificationSent,
+      notificationError,
     });
   } catch (error) {
     return respond({
