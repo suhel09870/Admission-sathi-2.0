@@ -9,6 +9,7 @@ import Logo from "../illustrations/Logo";
 import { supabase } from "../../lib/supabase";
 import LanguageToggle from "../common/LanguageToggle";
 import { useLanguage } from "../../i18n/useLanguage";
+import AdmissionChatWidget from "./AdmissionChatWidget";
 
 const navigation = [
   { labelKey: "student.dashboard", path: "/dashboard", icon: "⌂" },
@@ -18,7 +19,6 @@ const navigation = [
   { labelKey: "student.scholarships", path: "/scholarships", icon: "◇" },
   { labelKey: "student.compareColleges", path: "/compare", icon: "⇄" },
   { labelKey: "Eligibility Checker", path: "/eligibility-checker", icon: "✓" },
-  { labelKey: "AI Admission Assistant", path: "/ai-admission-assistant", icon: "✦" },
   { labelKey: "student.profile", path: "/profile", icon: "◎" },
   { labelKey: "student.saved", path: "/saved-colleges", icon: "♡" },
   { labelKey: "student.applications", path: "/my-applications", icon: "▣" },
@@ -362,6 +362,7 @@ export default function StudentLayout({ children }) {
       <main className="dashboard-main">
         {children}
       </main>
+      <AdmissionChatWidget />
     </div>
   );
 }

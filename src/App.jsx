@@ -42,7 +42,7 @@ import Signup from "./pages/Signup";
 
 import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
-import { EligibilityChecker, AIAdmissionAssistant } from "./pages/AdmissionTools";
+import { EligibilityChecker } from "./pages/AdmissionTools";
 
 import { supabase } from "./lib/supabase";
 
@@ -1115,14 +1115,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/ai-admission-assistant"
-          element={
-            <ProtectedRoute>
-              <AIAdmissionAssistant />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/ai-admission-assistant" element={<Navigate to="/dashboard" replace />} />
         <Route
           path="/dashboard"
           element={
