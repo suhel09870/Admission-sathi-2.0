@@ -132,12 +132,18 @@ export default function AdmissionChatWidget() {
 
             {messages.map((message, index) => (
               <div key={`${index}-${message.role}`}
-                className={`admission-chat-message ${message.role}`}>
+                className={`admission-chat-message ${message.role}${index === 0 ? " is-welcome" : ""}`}>
                 {message.role === "assistant" && (
                   <span className="admission-chat-message-avatar">✦</span>
                 )}
                 <div className="admission-chat-bubble">
-                  {message.content}
+                  {index === 0 ? (
+                    <>
+                      <span className="admission-chat-welcome-tag">YOUR ADMISSION COPILOT</span>
+                      <strong className="admission-chat-welcome-title">Your journey starts here.</strong>
+                      <p>{message.content}</p>
+                    </>
+                  ) : message.content}
                 </div>
               </div>
             ))}
