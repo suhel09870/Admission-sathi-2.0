@@ -18644,3 +18644,128 @@ body {
     overscroll-behavior-y: contain;
   }
 }
+
+/* Admission Assistant and Eligibility Checker */
+.admission-tools-page {
+  width: min(1080px, calc(100% - 36px));
+  margin: 34px auto 64px;
+  color: #172033;
+}
+.admission-tools-heading { margin-bottom: 24px; }
+.admission-tools-eyebrow {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.admission-tools-heading h1 { margin: 8px 0; font-size: clamp(26px, 4vw, 36px); }
+.admission-tools-heading > p,
+.admission-tools-results-heading p { color: #64748b; margin: 0; }
+.admission-tools-panel {
+  background: #fff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 18px 0;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+}
+.admission-tools-panel h2 { font-size: 19px; margin: 0 0 18px; }
+.admission-tools-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.admission-tools-form-grid label,
+.admission-tools-question {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+}
+.admission-tools-full { grid-column: 1 / -1; }
+.admission-tools-form-grid input,
+.admission-tools-question textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d8dfeb;
+  border-radius: 9px;
+  padding: 12px 13px;
+  color: #172033;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+.admission-tools-form-grid input:focus,
+.admission-tools-question textarea:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #3b82f6;
+}
+.admission-tools-primary {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #2458d3;
+  color: white;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admission-tools-primary:disabled { opacity: .65; cursor: wait; }
+.admission-tools-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.admission-tools-results-heading h2 { margin-bottom: 5px; }
+.admission-tools-results-heading > span {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 20px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admission-tools-results { display: grid; gap: 12px; }
+.admission-tools-result {
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  padding: 17px;
+}
+.admission-tools-result h3 { margin: 0 0 5px; font-size: 16px; }
+.admission-tools-college { color: #64748b; font-size: 13px; margin: 0 0 12px; }
+.admission-tools-status {
+  display: inline-block;
+  border-radius: 20px;
+  background: #fff7ed;
+  color: #9a3412;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.admission-tools-result > p { color: #475569; line-height: 1.6; font-size: 13px; }
+.admission-tools-result a { color: #2458d3; font-size: 13px; font-weight: 700; }
+.admission-tools-note { color: #64748b; font-size: 12px; line-height: 1.6; margin: 18px 0 0; }
+.admission-tools-error { color: #b42318; background: #fff1f0; padding: 12px; border-radius: 9px; }
+.admission-tools-answer {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  background: #f8faff;
+  border: 1px solid #dce7fb;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 18px;
+}
+.admission-tools-answer h3 { margin: 0 0 10px; }
+.admission-tools-answer p { margin: 0; }
+@media (max-width: 640px) {
+  .admission-tools-page { width: min(100% - 24px, 1080px); margin-top: 22px; }
+  .admission-tools-panel { padding: 17px; }
+  .admission-tools-form-grid { grid-template-columns: 1fr; }
+  .admission-tools-full { grid-column: auto; }
+  .admission-tools-results-heading { align-items: flex-start; }
+}

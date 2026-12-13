@@ -17,6 +17,8 @@ const navigation = [
   { labelKey: "student.exploreExams", path: "/exams", icon: "✎" },
   { labelKey: "student.scholarships", path: "/scholarships", icon: "◇" },
   { labelKey: "student.compareColleges", path: "/compare", icon: "⇄" },
+  { labelKey: "Eligibility Checker", path: "/eligibility-checker", icon: "✓" },
+  { labelKey: "AI Admission Assistant", path: "/ai-admission-assistant", icon: "✦" },
   { labelKey: "student.profile", path: "/profile", icon: "◎" },
   { labelKey: "student.saved", path: "/saved-colleges", icon: "♡" },
   { labelKey: "student.applications", path: "/my-applications", icon: "▣" },
