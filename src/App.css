@@ -19938,3 +19938,167 @@ body {
   .my-applications-page .application-filter-panel { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .my-applications-page .application-reset-filters { width: 100%; }
 }
+
+/* MY APPLICATIONS 2.0 — summary and discovery controls */
+.my-applications-page .application-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.my-applications-page .application-summary-card {
+  min-width: 0;
+  padding: 17px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #fff;
+  border: 1px solid #e5ebe7;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(20, 60, 35, .045);
+}
+
+.my-applications-page .application-summary-card span {
+  color: #647568;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.my-applications-page .application-summary-card strong {
+  color: #173c29;
+  font-size: 27px;
+  line-height: 1.1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-applications-page .application-summary-success {
+  background: #f2fbf4;
+  border-color: #d7eddd;
+}
+
+.my-applications-page .application-summary-success strong {
+  color: #18733a;
+}
+
+.my-applications-page .application-summary-rejected {
+  background: #fff8f7;
+  border-color: #f2dfdc;
+}
+
+.my-applications-page .application-summary-rejected strong {
+  color: #b23b32;
+}
+
+.my-applications-page .application-filter-panel {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.6fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
+  align-items: end;
+  gap: 13px;
+  padding: 18px;
+  margin: 20px 0 10px;
+  background: #fff;
+  border: 1px solid #e5ebe7;
+  border-radius: 15px;
+}
+
+.my-applications-page .application-search-field,
+.my-applications-page .application-filter-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.my-applications-page .application-search-field label,
+.my-applications-page .application-filter-field label {
+  color: #34483a;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.my-applications-page .application-search-field input,
+.my-applications-page .application-filter-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  color: #24372b;
+  background: #fff;
+  border: 1px solid #d8e2da;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.my-applications-page .application-search-field input:focus,
+.my-applications-page .application-filter-field select:focus {
+  outline: 3px solid rgba(33, 130, 72, .14);
+  border-color: #218248;
+}
+
+.my-applications-page .application-reset-filters {
+  min-height: 43px;
+  padding: 10px 17px;
+  color: #21683b;
+  background: #f1f8f2;
+  border: 1px solid #d6e9da;
+  border-radius: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.my-applications-page .application-reset-filters:hover {
+  background: #e5f3e8;
+}
+
+.my-applications-page .application-filter-result-count {
+  margin: 12px 2px 16px;
+  color: #718075;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.my-applications-page .application-filter-empty {
+  margin: 12px 0 20px;
+  padding: 35px 20px;
+  border: 1px dashed #d6e2d9;
+  border-radius: 14px;
+  background: #fbfdfb;
+}
+
+@media (max-width: 1000px) {
+  .my-applications-page .application-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .my-applications-page .application-filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .my-applications-page .application-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .my-applications-page .application-summary-card {
+    padding: 14px 12px;
+  }
+
+  .my-applications-page .application-summary-card strong {
+    font-size: 24px;
+  }
+
+  .my-applications-page .application-filter-panel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .my-applications-page .application-reset-filters {
+    width: 100%;
+  }
+}
