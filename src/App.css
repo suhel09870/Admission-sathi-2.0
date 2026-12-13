@@ -18771,205 +18771,234 @@ body {
 }
 
 
-/* Admission Saathi floating AI chat — premium redesign */
+/* Admission Saathi AI — unified emerald copilot experience */
 .admission-chat-widget {
   position: fixed;
-  right: 26px;
-  bottom: 24px;
+  right: 28px;
+  bottom: 26px;
   z-index: 10050;
   font-family: inherit;
-  color: #172554;
+  color: #142c24;
 }
 
 .admission-chat-launcher {
-  width: 64px;
-  height: 64px;
-  border: 3px solid rgba(255,255,255,.9);
-  border-radius: 22px;
-  background: linear-gradient(145deg, #6478f5, #5636c9 55%, #37218e);
-  color: #fff;
-  box-shadow: 0 12px 32px rgba(71,57,190,.38);
-  cursor: pointer;
+  width: 62px;
+  height: 62px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  font-size: 30px;
-  transition: transform .22s ease, box-shadow .22s ease;
+  border: 4px solid #fff;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #16a05b, #087b43);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(8, 126, 69, .3);
+  cursor: pointer;
+  font-size: 29px;
+  transition: transform .2s ease, box-shadow .2s ease;
 }
 
 .admission-chat-launcher:hover {
-  transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 17px 38px rgba(71,57,190,.45);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 34px rgba(8, 126, 69, .38);
 }
 
 .admission-chat-launcher i {
   position: absolute;
-  right: -7px;
+  right: -8px;
   bottom: -5px;
-  background: #fff;
-  color: #5636c9;
-  border: 2px solid #ddd9ff;
-  border-radius: 9px;
   padding: 3px 6px;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  background: #f0fff6;
+  color: #087b43;
   font-size: 9px;
   font-style: normal;
   font-weight: 900;
 }
 
-.admission-chat-launcher.is-open { font-size: 34px; }
-
 .admission-chat-launcher-label {
   position: absolute;
-  right: 77px;
-  bottom: 17px;
-  background: #20164f;
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 12px;
-  padding: 10px 15px;
+  right: 75px;
+  bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #d9eee2;
+  border-radius: 11px;
+  background: #fff;
+  color: #17643e;
   font-size: 12px;
   font-weight: 750;
   white-space: nowrap;
-  box-shadow: 0 8px 25px rgba(25,20,70,.2);
+  box-shadow: 0 6px 22px rgba(20, 60, 40, .12);
 }
 
 .admission-chat-window {
   position: absolute;
   right: 0;
-  bottom: 82px;
-  width: 420px;
-  height: min(650px, calc(100dvh - 125px));
+  bottom: 0;
+  width: 410px;
+  height: min(650px, calc(100dvh - 48px));
   min-height: 420px;
-  background: #fff;
-  border: 1px solid #e5e4f5;
-  border-radius: 25px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 28px 90px rgba(35,26,91,.25), 0 5px 18px rgba(35,26,91,.08);
-  animation: admission-chat-enter .24s ease-out;
+  overflow: hidden;
+  border: 1px solid #dcebe2;
+  border-radius: 23px;
+  background: #fff;
+  box-shadow: 0 24px 75px rgba(19, 58, 39, .2),
+              0 3px 12px rgba(19, 58, 39, .07);
+  animation: admission-chat-enter .22s ease-out;
 }
 
 @keyframes admission-chat-enter {
-  from { opacity: 0; transform: translateY(15px) scale(.975); }
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .admission-chat-header {
+  position: relative;
+  isolation: isolate;
   flex-shrink: 0;
-  min-height: 88px;
-  padding: 17px 19px;
+  min-height: 82px;
+  padding: 15px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #fff;
-  background:
-    radial-gradient(ellipse at 85% 0%, rgba(166,145,255,.42), transparent 42%),
-    linear-gradient(125deg, #171b50 0%, #302477 54%, #5943bd 100%);
-  position: relative;
-  isolation: isolate;
+  background: linear-gradient(115deg, #075c37, #087d49 62%, #11945a);
 }
 
 .admission-chat-header::after {
   content: "";
   position: absolute;
-  width: 155px;
-  height: 155px;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 50%;
-  right: 65px;
-  top: -105px;
   z-index: -1;
+  width: 170px;
+  height: 170px;
+  right: -55px;
+  top: -112px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(255,255,255,.035),
+              0 0 0 38px rgba(255,255,255,.025);
 }
 
 .admission-chat-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
-.admission-chat-avatar,
-.admission-chat-message-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.admission-chat-avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  border-radius: 15px;
-  width: 43px;
-  height: 43px;
-  background: linear-gradient(145deg, rgba(255,255,255,.25), rgba(255,255,255,.09));
-  border: 1px solid rgba(255,255,255,.22);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 14px;
+  background: rgba(255,255,255,.14);
   color: #fff;
-  font-size: 22px;
-  box-shadow: inset 0 1px rgba(255,255,255,.15);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -.8px;
 }
 
-.admission-chat-brand strong,
-.admission-chat-brand span { display: block; }
+.admission-chat-avatar i {
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  color: #d7ff9c;
+  font-size: 14px;
+  font-style: normal;
+}
 
-.admission-chat-brand strong {
-  font-size: 15px;
-  font-weight: 800;
+.admission-chat-brand-copy strong {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 850;
   letter-spacing: -.25px;
 }
 
-.admission-chat-brand div > span {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #dcd7ff;
+.admission-chat-brand-copy strong em {
+  margin-left: 3px;
+  color: #c5f5d5;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 1px;
 }
 
-.admission-chat-brand div > span i {
+.admission-chat-brand-copy > span {
+  display: block;
+  margin-top: 6px;
+  color: #d7eee1;
+  font-size: 10px;
+}
+
+.admission-chat-brand-copy > span i {
   display: inline-block;
   width: 7px;
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: #65e6b0;
-  box-shadow: 0 0 0 3px rgba(101,230,176,.14);
+  background: #8df0b2;
+  box-shadow: 0 0 0 3px rgba(141,240,178,.14);
 }
 
-.admission-chat-header-actions { display: flex; gap: 8px; }
+.admission-chat-header-actions {
+  display: flex;
+  gap: 7px;
+}
 
 .admission-chat-header-actions button {
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 11px;
-  color: white;
-  background: rgba(255,255,255,.1);
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.23);
+  border-radius: 10px;
+  background: rgba(255,255,255,.11);
+  color: #fff;
   cursor: pointer;
-  font-size: 20px;
-  transition: background .2s ease, transform .2s ease;
+  font-size: 21px;
+  line-height: 1;
+  transition: background .2s ease;
 }
 
 .admission-chat-header-actions button:hover {
-  background: rgba(255,255,255,.22);
-  transform: translateY(-1px);
+  background: rgba(255,255,255,.23);
 }
 
-.admission-chat-header-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.admission-chat-header-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
 
 .admission-chat-messages {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 21px 18px;
+  padding: 20px 18px 16px;
   background:
-    radial-gradient(ellipse at 0% 0%, rgba(226,222,255,.48), transparent 45%),
-    #f8f8fd;
+    radial-gradient(ellipse at 100% 0%, rgba(218,244,227,.5), transparent 42%),
+    #f7faf8;
   scrollbar-width: thin;
-  scrollbar-color: #d6d1ee transparent;
+  scrollbar-color: #c8dfd0 transparent;
 }
 
 .admission-chat-date {
-  text-align: center;
-  color: #9995b5;
+  width: fit-content;
+  margin: 0 auto 20px;
+  padding: 6px 10px;
+  border: 1px solid #e3eee7;
+  border-radius: 20px;
+  background: #fff;
+  color: #729080;
   font-size: 9px;
   font-weight: 850;
-  letter-spacing: 1.45px;
-  margin: 0 0 22px;
+  letter-spacing: 1px;
 }
 
 .admission-chat-message {
@@ -18984,71 +19013,150 @@ body {
 .admission-chat-message-avatar {
   width: 29px;
   height: 29px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #7767e7, #4937ad);
-  color: #fff;
-  font-size: 15px;
-  border: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d8eddf;
+  border-radius: 10px;
+  background: #e6f6eb;
+  color: #087b43;
+  font-size: 14px;
 }
 
 .admission-chat-bubble {
   max-width: 84%;
-  padding: 13px 15px;
-  border-radius: 17px 17px 17px 5px;
+  padding: 12px 15px;
+  border: 1px solid #e5ece7;
+  border-radius: 16px 16px 16px 5px;
   background: #fff;
-  border: 1px solid #eceaf6;
-  color: #41415f;
-  font-size: 13px;
-  line-height: 1.72;
+  color: #43564b;
+  font-size: 12.5px;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  box-shadow: 0 4px 13px rgba(42,35,92,.045);
+  box-shadow: 0 3px 10px rgba(30, 70, 45, .035);
 }
 
 .admission-chat-message.user .admission-chat-bubble {
+  border-color: #087b43;
+  border-radius: 16px 16px 5px 16px;
+  background: #087b43;
   color: #fff;
-  background: linear-gradient(135deg, #6255d9, #4534a9);
-  border-color: transparent;
-  border-radius: 17px 17px 5px 17px;
-  box-shadow: 0 6px 16px rgba(82,66,190,.2);
+  box-shadow: 0 5px 13px rgba(8,123,67,.16);
 }
 
 .admission-chat-message.is-welcome { margin-top: 0; }
 
 .admission-chat-message.is-welcome .admission-chat-bubble {
   max-width: calc(100% - 38px);
-  padding: 19px 18px;
-  border-radius: 19px;
-  background: linear-gradient(145deg, #fff, #f6f4ff);
-  border: 1px solid #e7e2fb;
+  padding: 19px 18px 15px;
+  border: 1px solid #dceee2;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #f4fbf6);
 }
 
 .admission-chat-welcome-tag {
   display: inline-flex;
   align-items: center;
-  padding: 5px 9px;
-  border-radius: 7px;
-  color: #6554bd;
-  background: #eeebff;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #e5f6eb;
+  color: #087b43;
   font-size: 9px;
   font-weight: 900;
-  letter-spacing: 1.05px;
+  letter-spacing: .85px;
 }
+
+.admission-chat-welcome-tag span { font-size: 12px; }
 
 .admission-chat-welcome-title {
   display: block;
-  margin: 12px 0 7px;
-  color: #242052;
-  font-size: 19px;
-  line-height: 1.3;
-  letter-spacing: -.55px;
+  margin: 13px 0 8px;
+  color: #183d2b;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.7px;
 }
+
+.admission-chat-welcome-title span { color: #0b9653; }
 
 .admission-chat-welcome-title + p {
   margin: 0;
-  color: #66647e;
+  color: #65776c;
   font-size: 12px;
   line-height: 1.75;
+}
+
+.admission-chat-welcome-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #e6f0e9;
+  color: #63806d;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.admission-chat-welcome-note span {
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dff4e6;
+  color: #078047;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.admission-chat-suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 20px 0 8px 38px;
+}
+
+.admission-chat-suggestions > span {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+  color: #779080;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.admission-chat-suggestions button {
+  min-height: 54px;
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  border: 1px solid #dcebe1;
+  border-radius: 11px;
+  background: #fff;
+  color: #315d43;
+  text-align: left;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.admission-chat-suggestions button:hover {
+  transform: translateY(-2px);
+  border-color: #83c99d;
+  background: #f2fbf5;
+}
+
+.admission-chat-suggestions button span {
+  color: #0b9653;
+  font-size: 15px;
 }
 
 .admission-chat-typing {
@@ -19060,8 +19168,8 @@ body {
 .admission-chat-typing > span {
   width: 6px;
   height: 6px;
-  background: #7566d9;
   border-radius: 50%;
+  background: #0b9653;
   animation: admission-chat-dot .9s infinite alternate;
 }
 
@@ -19070,7 +19178,7 @@ body {
 
 .admission-chat-typing small {
   margin-left: 7px;
-  color: #8985a3;
+  color: #789080;
   font-size: 10px;
 }
 
@@ -19078,132 +19186,116 @@ body {
   to { opacity: .3; transform: translateY(-3px); }
 }
 
-.admission-chat-suggestions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 24px 0 8px 38px;
-}
-
-.admission-chat-suggestions > span {
-  grid-column: 1 / -1;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.15px;
-  color: #9994b5;
-  margin-bottom: 2px;
-}
-
-.admission-chat-suggestions button {
-  min-height: 53px;
-  text-align: left;
-  border: 1px solid #e4e0f5;
-  border-radius: 13px;
-  padding: 10px 11px;
-  color: #51449f;
-  background: rgba(255,255,255,.9);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color .2s ease, background .2s ease, transform .2s ease;
-}
-
-.admission-chat-suggestions button:hover {
-  border-color: #a99ce8;
-  background: #f2efff;
-  transform: translateY(-2px);
-}
-
-.admission-chat-suggestions button span {
-  float: right;
-  color: #8a79db;
-  font-size: 14px;
-}
-
 .admission-chat-error {
-  margin: 12px 0;
-  padding: 12px;
-  border: 1px solid #f5d3d3;
-  border-radius: 12px;
-  color: #a12c2c;
-  background: #fff5f5;
-  font-size: 12px;
+  margin: 12px 0 8px 38px;
+  padding: 11px 12px;
+  border: 1px solid #f2d5d0;
+  border-radius: 10px;
+  background: #fff7f5;
+  color: #9c4538;
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .admission-chat-error button {
-  display: block;
-  margin-top: 8px;
+  margin-left: 8px;
   border: 0;
   background: transparent;
-  color: #5144bd;
+  color: #087b43;
+  font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
 
 .admission-chat-input-area {
+  position: relative;
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: 1fr 45px;
+  grid-template-columns: 1fr 43px;
   gap: 9px;
-  padding: 14px 16px 11px;
+  padding: 13px 15px 10px;
+  border-top: 1px solid #e6eee8;
   background: #fff;
-  border-top: 1px solid #eeedf5;
 }
 
 .admission-chat-input-area textarea {
-  resize: none;
-  max-height: 100px;
-  min-height: 43px;
-  border: 1px solid #e2dfef;
-  border-radius: 13px;
+  width: 100%;
+  min-height: 44px;
+  max-height: 110px;
+  resize: vertical;
   padding: 12px 13px;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
   outline: none;
+  background: #f9fcfa;
+  color: #203d2c;
   font: inherit;
   font-size: 12px;
-  color: #292747;
-  background: #faf9fe;
-  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  line-height: 1.5;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .admission-chat-input-area textarea:focus {
-  border-color: #9284df;
+  border-color: #0b9653;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(120,101,215,.12);
+  box-shadow: 0 0 0 3px rgba(11,150,83,.09);
 }
 
-.admission-chat-input-area textarea::placeholder { color: #aaa6bb; }
+.admission-chat-input-area textarea::placeholder { color: #91a398; }
 
 .admission-chat-input-area > button {
+  width: 43px;
+  height: 43px;
+  align-self: start;
   border: 0;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #7162df, #4936b2);
-  color: white;
-  font-size: 19px;
+  border-radius: 12px;
+  background: #087b43;
+  color: #fff;
+  font-size: 20px;
   cursor: pointer;
-  box-shadow: 0 5px 13px rgba(83,67,184,.2);
-  transition: transform .2s ease, opacity .2s ease;
+  transition: background .2s ease, transform .2s ease;
 }
 
-.admission-chat-input-area > button:hover:not(:disabled) { transform: translateY(-2px); }
+.admission-chat-input-area > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #066637;
+}
 
 .admission-chat-input-area > button:disabled {
-  opacity: .4;
+  background: #b9d9c5;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .admission-chat-input-area > small {
   grid-column: 1 / -1;
-  color: #aaa6bb;
-  font-size: 9px;
+  padding: 0 2px;
+  color: #91a398;
   text-align: center;
+  font-size: 9px;
   line-height: 1.4;
 }
 
 @media (max-width: 600px) {
   .admission-chat-widget {
-    right: 15px;
+    right: 14px;
     bottom: 16px;
+  }
+
+  .admission-chat-window {
+    position: fixed;
+    inset: 10px 10px 10px 10px;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border-radius: 19px;
+  }
+
+  .admission-chat-header { min-height: 76px; padding: 13px 14px; }
+  .admission-chat-messages { padding: 17px 13px 13px; }
+  .admission-chat-suggestions { margin-left: 0; }
+  .admission-chat-bubble { max-width: 88%; }
+  .admission-chat-message.is-welcome .admission-chat-bubble {
+    max-width: calc(100% - 38px);
   }
 
   .admission-chat-launcher {
@@ -19212,43 +19304,18 @@ body {
     border-radius: 19px;
   }
 
-  .admission-chat-window {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    z-index: 2;
-  }
-
-  .admission-chat-header {
-    min-height: 82px;
-    padding: max(14px, env(safe-area-inset-top)) 16px 14px;
-  }
-
-  .admission-chat-messages { padding: 18px 14px; }
-
-  .admission-chat-suggestions {
-    grid-template-columns: 1fr 1fr;
-    margin-left: 37px;
-  }
-
-  .admission-chat-input-area {
-    padding: 12px 12px max(10px, env(safe-area-inset-bottom));
-  }
-
-  .admission-chat-launcher.is-open,
   .admission-chat-launcher-label { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .admission-chat-window,
-  .admission-chat-typing > span,
+  .admission-chat-typing > span {
+    animation: none !important;
+  }
+
   .admission-chat-launcher,
-  .admission-chat-suggestions button {
-    animation: none;
-    transition: none;
+  .admission-chat-suggestions button,
+  .admission-chat-header-actions button {
+    transition: none !important;
   }
 }

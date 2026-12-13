@@ -111,18 +111,20 @@ export default function AdmissionChatWidget() {
         >
           <header className="admission-chat-header">
             <div className="admission-chat-brand">
-              <span className="admission-chat-avatar">✦</span>
-              <div>
-                <strong>Admission Saathi AI</strong>
-                <span><i /> Your admission guide</span>
+              <span className="admission-chat-avatar">
+                <span>AS</span><i>✦</i>
+              </span>
+              <div className="admission-chat-brand-copy">
+                <strong>Admission Saathi <em>AI</em></strong>
+                <span><i /> Your personal admission guide</span>
               </div>
             </div>
             <div className="admission-chat-header-actions">
               <button type="button" onClick={clearChat}
-                disabled={sending} aria-label="Clear conversation"
-                title="New conversation">↻</button>
+                disabled={sending} aria-label="Start new conversation"
+                title="New conversation">＋</button>
               <button type="button" onClick={() => setOpen(false)}
-                aria-label="Minimize chat" title="Minimize">−</button>
+                aria-label="Close chat" title="Close chat">×</button>
             </div>
           </header>
 
@@ -139,9 +141,16 @@ export default function AdmissionChatWidget() {
                 <div className="admission-chat-bubble">
                   {index === 0 ? (
                     <>
-                      <span className="admission-chat-welcome-tag">YOUR ADMISSION COPILOT</span>
-                      <strong className="admission-chat-welcome-title">Your journey starts here.</strong>
+                      <span className="admission-chat-welcome-tag">
+                        <span>✦</span> YOUR ADMISSION COPILOT
+                      </span>
+                      <strong className="admission-chat-welcome-title">
+                        Let's find your <span>right path.</span>
+                      </strong>
                       <p>{message.content}</p>
+                      <div className="admission-chat-welcome-note">
+                        <span>✓</span> Guidance backed by verified admission data
+                      </div>
                     </>
                   ) : message.content}
                 </div>
@@ -205,18 +214,22 @@ export default function AdmissionChatWidget() {
         </section>
       )}
 
-      <button
-        type="button"
-        className={`admission-chat-launcher${open ? " is-open" : ""}`}
-        onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Close Admission Saathi AI" : "Chat with Admission Saathi AI"}
-        aria-expanded={open}
-      >
-        {open ? "×" : <><span>✦</span><i>AI</i></>}
-      </button>
-      {!open && <span className="admission-chat-launcher-label">
-        Ask Admission AI
-      </span>}
+      {!open && (
+        <>
+          <button
+            type="button"
+            className="admission-chat-launcher"
+            onClick={() => setOpen(true)}
+            aria-label="Chat with Admission Saathi AI"
+            aria-expanded={false}
+          >
+            <span>✦</span><i>AI</i>
+          </button>
+          <span className="admission-chat-launcher-label">
+            Ask Admission AI
+          </span>
+        </>
+      )}
     </div>
   );
 }
