@@ -20191,3 +20191,241 @@ body {
     gap: 7px;
   }
 }
+
+/* SCHOLARSHIPS 2.0 — discovery dashboard */
+.scholarships-page .scholarship-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.scholarships-page .scholarship-hero-stats > div {
+  display: flex;
+  min-width: 145px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 18px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid #dcebe0;
+  border-radius: 14px;
+}
+
+.scholarships-page .scholarship-hero-stats strong {
+  color: var(--sch-list-dark);
+  font-size: 25px;
+  font-weight: 850;
+}
+
+.scholarships-page .scholarship-hero-stats span {
+  color: var(--sch-list-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.scholarships-page .scholarship-discovery {
+  width: min(1100px, calc(100% - 48px));
+  margin: 28px auto 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dfebe2;
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(26, 71, 43, 0.04);
+  box-sizing: border-box;
+}
+
+.scholarships-page .scholarship-filter-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.scholarships-page .scholarship-filter-heading .page-eyebrow {
+  color: var(--sch-list-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.scholarships-page .scholarship-filter-heading h2 {
+  margin: 7px 0 5px;
+  color: var(--sch-list-text);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.scholarships-page .scholarship-filter-heading p {
+  margin: 0;
+  color: var(--sch-list-muted);
+  font-size: 13px;
+}
+
+.scholarships-page .scholarship-result-count {
+  flex: 0 0 auto;
+  color: var(--sch-list-dark);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.scholarships-page .scholarship-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(150px, 1fr));
+  gap: 11px;
+}
+
+.scholarships-page .scholarship-filter-controls input,
+.scholarships-page .scholarship-filter-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 13px;
+  color: #243b2d;
+  background: #fff;
+  border: 1px solid #d7e4da;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.scholarships-page .scholarship-filter-controls input:focus,
+.scholarships-page .scholarship-filter-controls select:focus {
+  border-color: var(--sch-list-green);
+  outline: 3px solid rgba(22, 131, 74, .12);
+}
+
+.scholarships-page .scholarship-filter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  color: var(--sch-list-muted);
+  font-size: 12px;
+}
+
+.scholarships-page .scholarship-filter-footer button,
+.scholarships-page .scholarship-reset-button {
+  padding: 9px 13px;
+  color: var(--sch-list-dark);
+  background: #edf7f0;
+  border: 1px solid #cfe4d5;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.scholarships-page .scholarship-card-topline {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scholarships-page .scholarship-verified-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: #176b3d;
+  background: #eaf7ee;
+  border: 1px solid #d4ebda;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.scholarships-page .scholarship-amount {
+  color: #145f37 !important;
+  font-weight: 650;
+}
+
+.scholarships-page .scholarship-deadline-label {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 16px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.scholarships-page .scholarship-deadline-label.is-open {
+  color: #176b3d;
+  background: #eaf7ee;
+}
+
+.scholarships-page .scholarship-deadline-label.is-closed {
+  color: #9b3434;
+  background: #fff0f0;
+}
+
+.scholarships-page .scholarship-deadline-label.is-no_deadline {
+  color: #6b5b27;
+  background: #fbf5df;
+}
+
+.scholarships-page .scholarship-data-note {
+  width: min(1100px, calc(100% - 48px));
+  margin: 24px auto 0;
+  color: var(--sch-list-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.scholarships-page .scholarship-reset-button {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .scholarships-page .scholarship-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scholarships-page .scholarship-filter-controls input {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .scholarships-page .scholarship-discovery {
+    width: calc(100% - 32px);
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .scholarships-page .scholarship-filter-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scholarships-page .scholarship-filter-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scholarships-page .scholarship-filter-controls input {
+    grid-column: auto;
+  }
+
+  .scholarships-page .scholarship-hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scholarships-page .scholarship-hero-stats > div {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .scholarships-page .scholarship-data-note {
+    width: calc(100% - 32px);
+  }
+}
