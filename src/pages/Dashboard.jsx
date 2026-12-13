@@ -197,6 +197,85 @@ const {
           </div>
         </div>
 
+        <section className="dashboard-overview" aria-label="Admission overview">
+          <div className="dashboard-section-heading">
+            <div>
+              <span className="page-eyebrow">YOUR OVERVIEW</span>
+              <h2>Admission at a glance</h2>
+              <p>Your current activity, saved colleges and application progress.</p>
+            </div>
+            <Link to="/my-applications" className="dashboard-overview-link">
+              Track applications →
+            </Link>
+          </div>
+
+          <div className="dashboard-overview-grid">
+            <article className="dashboard-overview-card">
+              <span className="dashboard-overview-icon">▣</span>
+              <span className="dashboard-overview-label">Total applications</span>
+              <strong>{applicationStats.total}</strong>
+              <small>Applications in your account</small>
+            </article>
+
+            <article className="dashboard-overview-card">
+              <span className="dashboard-overview-icon">◷</span>
+              <span className="dashboard-overview-label">In progress</span>
+              <strong>{applicationStats.planning + applicationStats.applied}</strong>
+              <small>Planning, submitted or under review</small>
+            </article>
+
+            <article className="dashboard-overview-card">
+              <span className="dashboard-overview-icon">♡</span>
+              <span className="dashboard-overview-label">Saved colleges</span>
+              <strong>{savedCount}</strong>
+              <small>Colleges in your shortlist</small>
+            </article>
+
+            <article className="dashboard-overview-card">
+              <span className="dashboard-overview-icon">✓</span>
+              <span className="dashboard-overview-label">Accepted</span>
+              <strong>{applicationStats.accepted}</strong>
+              <small>Accepted applications</small>
+            </article>
+          </div>
+        </section>
+
+        <section className="dashboard-quick-actions" aria-label="Quick actions">
+          <div className="dashboard-section-heading">
+            <div>
+              <span className="page-eyebrow">QUICK ACCESS</span>
+              <h2>What would you like to do?</h2>
+            </div>
+          </div>
+
+          <div className="dashboard-quick-grid">
+            <Link to="/colleges" className="dashboard-quick-card">
+              <span>🎓</span>
+              <strong>Find colleges</strong>
+              <small>Explore verified institutions</small>
+              <b>Explore →</b>
+            </Link>
+            <Link to="/my-applications" className="dashboard-quick-card">
+              <span>📋</span>
+              <strong>My applications</strong>
+              <small>Review your admission progress</small>
+              <b>View applications →</b>
+            </Link>
+            <Link to="/important-dates" className="dashboard-quick-card">
+              <span>📅</span>
+              <strong>Important dates</strong>
+              <small>Check verified admission dates</small>
+              <b>View dates →</b>
+            </Link>
+            <Link to="/profile" className="dashboard-quick-card">
+              <span>👤</span>
+              <strong>Complete your profile</strong>
+              <small>Manage your student information</small>
+              <b>View profile →</b>
+            </Link>
+          </div>
+        </section>
+
         {/* Application Progress */}
         <section
           className="dashboard-progress"
