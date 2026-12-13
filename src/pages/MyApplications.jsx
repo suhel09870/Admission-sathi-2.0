@@ -11,6 +11,10 @@ export default function MyApplications() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sortOrder, setSortOrder] = useState("newest");
+
   const [editingId, setEditingId] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [removingId, setRemovingId] = useState(null);
@@ -252,10 +256,48 @@ export default function MyApplications() {
   function getStatusClass(status) {
     const value = (status || "")
       .toLowerCase()
-      .replace(/\s+/g, "-");
+      .replace(/\\s+/g, "-");
 
     return `application-status ${value}`;
   }
+
+  const normalizedStatus = (application) =>
+    (application.status || "Planning").trim().toLowerCase();
+
+  const statusCounts = applications.reduce((counts, application) => {
+    const status = normalizedStatus(application);
+    counts.total += 1;
+
+    if (["planning", "preparing"].includes(status)) counts.progress += 1;
+    else if (["applied", "submitted"].includes(status)) counts.submitted += 1;
+    else if (["under review", "shortlisted"].includes(status)) counts.review += 1;
+    else if (status === "accepted") counts.accepted += 1;
+    else if (status === "rejected") counts.rejected += 1;
+    else counts.progress += 1;
+
+    return counts;
+  }, { total: 0, progress: 0, submitted: 0, review: 0, accepted: 0, rejected: 0 });
+
+  const filteredApplications = applications
+    .filter((application) => {
+      const query = searchQuery.trim().toLowerCase();
+      const college = application.colleges?.name || "";
+      const program = application.programs?.program_name || "";
+      const status = normalizedStatus(application);
+
+      return (
+        (!query || college.toLowerCase().includes(query) || program.toLowerCase().includes(query)) &&
+        (statusFilter === "All" || status === statusFilter.toLowerCase())
+      );
+    })
+    .sort((a, b) => {
+      if (sortOrder === "college-asc") {
+        return (a.colleges?.name || "").localeCompare(b.colleges?.name || "");
+      }
+      const aDate = new Date(a.created_at || 0).getTime();
+      const bDate = new Date(b.created_at || 0).getTime();
+      return sortOrder === "oldest" ? aDate - bDate : bDate - aDate;
+    });
 
   if (loading) {
     return (
@@ -382,8 +424,75 @@ export default function MyApplications() {
                 </div>
               </div>
 
+              <section className="application-summary-grid" aria-label="Application status overview">
+                {[
+                  ["Total Applications", statusCounts.total, ""],
+                  ["In Progress", statusCounts.progress, ""],
+                  ["Submitted", statusCounts.submitted, ""],
+                  ["Under Review", statusCounts.review, ""],
+                  ["Accepted", statusCounts.accepted, "application-summary-success"],
+                  ["Rejected", statusCounts.rejected, "application-summary-rejected"],
+                ].map(([label, count, extraClass]) => (
+                  <article className={`application-summary-card ${extraClass}`} key={label}>
+                    <span>{label}</span>
+                    <strong>{count}</strong>
+                  </article>
+                ))}
+              </section>
+
+              <section className="application-filter-panel" aria-label="Find applications">
+                <div className="application-search-field">
+                  <label htmlFor="application-search">Search applications</label>
+                  <input
+                    id="application-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search college or program..."
+                  />
+                </div>
+                <div className="application-filter-field">
+                  <label htmlFor="application-status-filter">Filter by status</label>
+                  <select id="application-status-filter" value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value)}>
+                    <option value="All">All statuses</option>
+                    {["Planning", "Preparing", "Applied", "Submitted", "Under Review", "Shortlisted", "Accepted", "Rejected"].map((status) => (
+                      <option value={status} key={status}>{status}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="application-filter-field">
+                  <label htmlFor="application-sort-order">Sort by</label>
+                  <select id="application-sort-order" value={sortOrder}
+                    onChange={(event) => setSortOrder(event.target.value)}>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="college-asc">College name (A–Z)</option>
+                  </select>
+                </div>
+                <button type="button" className="application-reset-filters"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setStatusFilter("All");
+                    setSortOrder("newest");
+                  }}>
+                  Reset
+                </button>
+              </section>
+
+              <p className="application-filter-result-count" aria-live="polite">
+                Showing {filteredApplications.length} of {applications.length} applications
+              </p>
+
+              {filteredApplications.length === 0 && (
+                <div className="no-results application-filter-empty">
+                  <h3>No matching applications</h3>
+                  <p>Try another college name, program or status filter.</p>
+                </div>
+              )}
+
               <div className="college-list">
-                {applications.map((application) => {
+                {filteredApplications.map((application) => {
                   const college =
                     application.colleges;
 
