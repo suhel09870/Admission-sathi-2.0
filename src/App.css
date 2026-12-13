@@ -19746,3 +19746,75 @@ body {
     align-items: flex-start;
   }
 }
+
+/* College Discovery 2.0: course filters, sorting and reset */
+.college-reset-filters {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.college-reset-filters:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.college-reset-filters:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.college-results-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.college-sort-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.college-sort-control select {
+  min-height: 40px;
+  max-width: 190px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid #dbe4dc;
+  border-radius: 9px;
+  background: #fff;
+  color: #166534;
+  font: inherit;
+}
+
+.college-sort-control select:focus-visible,
+.college-reset-filters:focus-visible {
+  outline: 3px solid #86efac;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .college-results-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .college-sort-control {
+    flex-wrap: wrap;
+  }
+
+  .college-sort-control select {
+    max-width: 160px;
+  }
+}

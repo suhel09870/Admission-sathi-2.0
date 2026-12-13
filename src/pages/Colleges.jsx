@@ -24,6 +24,12 @@ export default function Colleges() {
   const [typeFilter, setTypeFilter] =
     useState("All Types");
 
+  const [courseFilter, setCourseFilter] =
+    useState("All Courses");
+
+  const [sortBy, setSortBy] =
+    useState("name-asc");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [savingCollegeId, setSavingCollegeId] =
@@ -221,6 +227,22 @@ export default function Colleges() {
     ];
   }, [colleges]);
 
+  const courses = useMemo(() => {
+    const values = programs
+      .map((program) => program.program_name)
+      .filter(Boolean);
+
+    return [
+      "All Courses",
+      ...Array.from(
+        new Map(values.map((value) => [
+          value.trim().toLowerCase(),
+          value.trim(),
+        ])).values()
+      ).sort((a, b) => a.localeCompare(b)),
+    ];
+  }, [programs]);
+
   const programsByCollege = useMemo(() => {
     const groupedPrograms = {};
 
@@ -308,6 +330,12 @@ export default function Colleges() {
         typeFilter === "All Types" ||
         college.institution_type === typeFilter;
 
+      const courseMatch =
+        courseFilter === "All Courses" ||
+        collegePrograms.some((program) =>
+          program.toLowerCase().includes(courseFilter.toLowerCase())
+        );
+
       const requestedCollegeMatch =
         !requestedCollege ||
         [college.name, college.category, college.institution_type]
@@ -335,6 +363,7 @@ export default function Colleges() {
         stateMatch &&
         ownershipMatch &&
         typeMatch &&
+        courseMatch &&
         requestedCollegeMatch &&
         requestedCourseMatch &&
         requestedLocationMatch
@@ -347,8 +376,44 @@ export default function Colleges() {
     stateFilter,
     ownershipFilter,
     typeFilter,
+    courseFilter,
     searchParams,
   ]);
+
+  const sortedColleges = useMemo(() => {
+    const results = [...filteredColleges];
+
+    if (sortBy === "name-desc") {
+      results.sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sortBy === "programs-desc") {
+      results.sort((a, b) => b.programCount - a.programCount);
+    } else {
+      results.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    return results;
+  }, [filteredColleges, sortBy]);
+
+  const activeFilterCount = [
+    search.trim() !== "",
+    stateFilter !== "All States",
+    ownershipFilter !== "All Ownership",
+    typeFilter !== "All Types",
+    courseFilter !== "All Courses",
+    Boolean(searchParams.get("college")),
+    Boolean(searchParams.get("course")),
+    Boolean(searchParams.get("location")),
+  ].filter(Boolean).length;
+
+  function resetFilters() {
+    setSearch("");
+    setStateFilter("All States");
+    setOwnershipFilter("All Ownership");
+    setTypeFilter("All Types");
+    setCourseFilter("All Courses");
+    setSortBy("name-asc");
+    setSearchParams({}, { replace: true });
+  }
 
   if (loading) {
     return (
@@ -472,6 +537,35 @@ export default function Colleges() {
               ))}
             </select>
           </label>
+
+          <label>
+            Course / Program
+
+            <select
+              value={courseFilter}
+              onChange={(event) => {
+                setCourseFilter(event.target.value);
+              }}
+            >
+              {courses.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            className="college-reset-filters"
+            onClick={resetFilters}
+            disabled={activeFilterCount === 0}
+          >
+            Reset filters
+            {activeFilterCount > 0
+              ? ` (${activeFilterCount})`
+              : ""}
+          </button>
         </aside>
 
         <div className="college-results">
@@ -484,9 +578,24 @@ export default function Colleges() {
               </h2>
             </div>
 
-            <span className="results-count">
-              {colleges.length} verified
-            </span>
+            <div className="college-results-tools">
+              <span className="results-count">
+                {colleges.length} verified
+              </span>
+
+              <label className="college-sort-control">
+                <span>Sort by</span>
+                <select
+                  value={sortBy}
+                  onChange={(event) => setSortBy(event.target.value)}
+                  aria-label="Sort colleges"
+                >
+                  <option value="name-asc">Name: A–Z</option>
+                  <option value="name-desc">Name: Z–A</option>
+                  <option value="programs-desc">Most programs</option>
+                </select>
+              </label>
+            </div>
           </div>
 
           {error && (
@@ -512,7 +621,7 @@ export default function Colleges() {
             </div>
           ) : (
             <div className="college-list">
-              {filteredColleges.map((college) => {
+              {sortedColleges.map((college) => {
                 const isSaved =
                   savedCollegeIds.has(college.id);
 
