@@ -19,6 +19,9 @@ function AdmissionTools({ mode = "eligibility" }) {
   const [qualification, setQualification] = useState("");
   const [stream, setStream] = useState("");
   const [course, setCourse] = useState("");
+  const [resultSearch, setResultSearch] = useState("");
+  const [criteriaFilter, setCriteriaFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("recent");
   const [marks, setMarks] = useState("");
   const [entranceExam, setEntranceExam] = useState("");
   const [question, setQuestion] = useState("");
@@ -79,6 +82,36 @@ function AdmissionTools({ mode = "eligibility" }) {
         college: collegeMap.get(String(program.college_id)),
       }));
   }, [programs, colleges, course]);
+
+  const filteredMatches = useMemo(() => {
+    const query = resultSearch.trim().toLowerCase();
+
+    return matches.filter((program) => {
+      const name = getCollegeName(program.college).toLowerCase();
+      const programName = (program.program_name || "").toLowerCase();
+      const location = getCollegeLocation(program.college).toLowerCase();
+
+      if (query && !name.includes(query) &&
+          !programName.includes(query) && !location.includes(query)) return false;
+
+      const hasCriteria = Boolean(program.eligibility?.trim());
+      if (criteriaFilter === "published" && !hasCriteria) return false;
+      if (criteriaFilter === "missing" && hasCriteria) return false;
+      return true;
+    }).sort((a, b) => {
+      if (sortOrder === "college")
+        return getCollegeName(a.college).localeCompare(getCollegeName(b.college));
+      if (sortOrder === "program")
+        return (a.program_name || "").localeCompare(b.program_name || "");
+      return new Date(b.academic_data_verified_at || 0) -
+        new Date(a.academic_data_verified_at || 0);
+    });
+  }, [matches, resultSearch, criteriaFilter, sortOrder]);
+
+  const publishedCriteriaCount = matches.filter(
+    (program) => Boolean(program.eligibility?.trim())
+  ).length;
+
 
   async function askAssistant(event) {
     event.preventDefault();
@@ -188,20 +221,62 @@ function AdmissionTools({ mode = "eligibility" }) {
           <div className="admission-tools-results-heading">
             <div>
               <h2>Verified program matches</h2>
-              <p>Programs are filtered by your course search, where provided.</p>
+              <p>Search verified programs and review their published admission criteria.</p>
             </div>
-            <span>{matches.length} results</span>
+            <span>{filteredMatches.length} of {matches.length} programs</span>
+          </div>
+
+          <div className="eligibility-discovery-controls">
+            <label>
+              Search programs or colleges
+              <input value={resultSearch}
+                onChange={(event) => setResultSearch(event.target.value)}
+                placeholder="Search college, course or city" />
+            </label>
+            <label>
+              Eligibility information
+              <select value={criteriaFilter}
+                onChange={(event) => setCriteriaFilter(event.target.value)}>
+                <option value="all">All verified programs</option>
+                <option value="published">Criteria published</option>
+                <option value="missing">Criteria not published</option>
+              </select>
+            </label>
+            <label>
+              Sort results
+              <select value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value)}>
+                <option value="recent">Recently verified</option>
+                <option value="college">College A–Z</option>
+                <option value="program">Program A–Z</option>
+              </select>
+            </label>
+            <button type="button" className="eligibility-reset-button"
+              onClick={() => {
+                setResultSearch("");
+                setCriteriaFilter("all");
+                setSortOrder("recent");
+                setCourse("");
+              }}>
+              Reset filters
+            </button>
+          </div>
+
+          <div className="eligibility-criteria-summary">
+            <span><strong>{matches.length}</strong> verified programs</span>
+            <span><strong>{publishedCriteriaCount}</strong> with published criteria</span>
+            <span><strong>{matches.length - publishedCriteriaCount}</strong> without published criteria</span>
           </div>
 
           {loading ? (
             <p>Loading verified admission data...</p>
           ) : loadError ? (
             <p className="admission-tools-error">{loadError}</p>
-          ) : matches.length === 0 ? (
-            <p>No verified program matches found. Try a broader course name.</p>
+          ) : filteredMatches.length === 0 ? (
+            <p>No programs match these filters. Try a broader search or reset filters.</p>
           ) : (
             <div className="admission-tools-results">
-              {matches.map((program) => (
+              {filteredMatches.map((program) => (
                 <article className="admission-tools-result" key={program.id}>
                   <div>
                     <h3>{program.program_name || "Program name unavailable"}</h3>
@@ -211,15 +286,24 @@ function AdmissionTools({ mode = "eligibility" }) {
                         ? ` · ${getCollegeLocation(program.college)}` : ""}
                     </p>
                   </div>
-                  <span className="admission-tools-status">
-                    Manual verification required
+                  <span className={`admission-tools-status ${
+                    program.eligibility?.trim()
+                      ? "eligibility-criteria-published"
+                      : "eligibility-criteria-missing"
+                  }`}>
+                    {program.eligibility?.trim()
+                      ? "Criteria published · Verify official notice"
+                      : "Criteria not published"}
                   </span>
                   <p>
                     <strong>Published eligibility:</strong>{" "}
                     {program.eligibility || "No eligibility details published in the verified record."}
                   </p>
+                  <p className="eligibility-verified-date">
+                    Verified record: {new Date(program.academic_data_verified_at).toLocaleDateString("en-IN")}
+                  </p>
                   <a href={program.source_url} target="_blank" rel="noreferrer">
-                    Check source information ↗
+                    Check official source ↗
                   </a>
                 </article>
               ))}

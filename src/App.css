@@ -20102,3 +20102,92 @@ body {
     width: 100%;
   }
 }
+
+
+/* ELIGIBILITY CHECKER 2.0 — discovery controls */
+.admission-tools-page .eligibility-discovery-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+.admission-tools-page .eligibility-discovery-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #344b3b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admission-tools-page .eligibility-discovery-controls input,
+.admission-tools-page .eligibility-discovery-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  background: #fff;
+  color: #203b2b;
+  font: inherit;
+}
+.admission-tools-page .eligibility-reset-button {
+  min-height: 43px;
+  padding: 0 15px;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  background: #f7faf7;
+  color: #28583a;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admission-tools-page .eligibility-criteria-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border: 1px solid #e5ece6;
+  border-radius: 12px;
+  background: #f8fbf8;
+  color: #647568;
+  font-size: 12px;
+}
+.admission-tools-page .eligibility-criteria-summary strong {
+  color: #1c5932;
+  font-size: 15px;
+}
+.admission-tools-page .eligibility-criteria-published {
+  background: #e9f6ed;
+  color: #23633a;
+}
+.admission-tools-page .eligibility-criteria-missing {
+  background: #fff4e5;
+  color: #8a5716;
+}
+.admission-tools-page .eligibility-verified-date {
+  margin: 8px 0;
+  color: #647568;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .admission-tools-page .eligibility-discovery-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admission-tools-page .eligibility-discovery-controls label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 460px) {
+  .admission-tools-page .eligibility-discovery-controls {
+    grid-template-columns: 1fr;
+  }
+  .admission-tools-page .eligibility-discovery-controls label:first-child {
+    grid-column: auto;
+  }
+  .admission-tools-page .eligibility-criteria-summary {
+    flex-direction: column;
+    gap: 7px;
+  }
+}
